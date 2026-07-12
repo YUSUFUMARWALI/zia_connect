@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../features/home/screens/home_screen.dart';
-import '../../features/flights/screens/flights_screen.dart';
-import '../../features/announcements/screens/announcements_screen.dart';
-import '../../features/profile/screens/profile_screen.dart';
+import 'package:zia_connect/features/home/screens/home_screen.dart';
+import 'package:zia_connect/features/flights/screens/flight_screen.dart';
+import 'package:zia_connect/features/announcements/screens/announcements_screen.dart';
+import 'package:zia_connect/features/profile/screens/profile_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -54,3 +54,5 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 }
+
+

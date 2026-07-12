@@ -62,3 +62,5 @@ class HotelsScreen extends StatelessWidget {
     );
   }
 }
+
+

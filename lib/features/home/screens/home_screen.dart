@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../shared/widgets/dashboard_card.dart';
-import '../../../core/constants/app_colors.dart';
-import '../../flights/screens/flights_screen.dart';
+import 'package:zia_connect/shared/widgets/dashboard_card.dart';
+import 'package:zia_connect/core/constants/app_colors.dart';
+import 'package:zia_connect/features/flights/screens/flight_screen.dart';
 import '../../prayer/screens/prayer_screen.dart';
 import '../../announcements/screens/announcements_screen.dart';
 import '../../airport_guide/screens/airport_guide_screen.dart';
@@ -196,3 +196,5 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+
+

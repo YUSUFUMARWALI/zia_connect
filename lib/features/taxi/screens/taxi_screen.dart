@@ -1,57 +1,27 @@
 import 'package:flutter/material.dart';
 
-class TaxiScreen extends StatelessWidget {
+import '../models/taxi_model.dart';
+import '../services/taxi_service.dart';
+import '../widgets/taxi_card.dart';
+
+class TaxiScreen extends StatefulWidget {
   const TaxiScreen({super.key});
 
-  final List<Map<String, String>> taxis = const [
-    {
-      'driver': 'Musa Ibrahim',
-      'vehicle': 'Toyota Corolla',
-      'pickup': 'Zamfara International Airport',
-      'destination': 'Gusau City Center',
-      'fare': '3,500',
-    },
-    {
-      'driver': 'Aminu Bello',
-      'vehicle': 'Honda Accord',
-      'pickup': 'Zamfara International Airport',
-      'destination': 'Talata Mafara',
-      'fare': '12,000',
-    },
-    {
-      'driver': 'Sani Abubakar',
-      'vehicle': 'Toyota Sienna',
-      'pickup': 'Zamfara International Airport',
-      'destination': 'Kaura Namoda',
-      'fare': '18,000',
-    },
-  ];
+  @override
+  State<TaxiScreen> createState() => _TaxiScreenState();
+}
 
-  Widget taxiCard(Map<String, String> taxi) {
-    return Card(
-      elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(taxi['driver']!, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
-            Text('Vehicle: ${taxi['vehicle']}'),
-            Text('Pickup: ${taxi['pickup']}'),
-            Text('Destination: ${taxi['destination']}'),
-            const SizedBox(height: 8),
-            Text('Estimated Fare: ${taxi['fare']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.local_taxi),
-              label: const Text('Book Taxi'),
-            ),
-          ],
-        ),
-      ),
-    );
+class _TaxiScreenState extends State<TaxiScreen> {
+  final TaxiService _service = TaxiService();
+
+  late Future<List<TaxiModel>> _futureTaxis;
+
+  String _search = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _futureTaxis = _service.loadAvailableTaxis();
   }
 
   @override
@@ -60,12 +30,89 @@ class TaxiScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Airport Taxi'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: taxis.map(taxiCard).toList(),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Search driver or vehicle...',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  _search = value.toLowerCase();
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<TaxiModel>>(
+              future: _futureTaxis,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(snapshot.error.toString()),
+                  );
+                }
+
+                final taxis = snapshot.data ?? [];
+
+                final filtered = taxis.where((taxi) {
+                  if (_search.isEmpty) {
+                    return true;
+                  }
+
+                  return taxi.driverName
+                          .toLowerCase()
+                          .contains(_search) ||
+                      taxi.vehicleType
+                          .toLowerCase()
+                          .contains(_search) ||
+                      taxi.vehicleNumber
+                          .toLowerCase()
+                          .contains(_search);
+                }).toList();
+
+                if (filtered.isEmpty) {
+                  return const Center(
+                    child: Text('No taxis available'),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final taxi = filtered[index];
+
+                    return TaxiCard(
+                      taxi: taxi,
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Booking ${taxi.driverName} coming soon...',
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
-
-

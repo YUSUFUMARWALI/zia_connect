@@ -1,39 +1,25 @@
 import 'package:flutter/material.dart';
 
-class LostFoundScreen extends StatelessWidget {
+import '../models/lost_found_model.dart';
+import '../services/lost_found_service.dart';
+import '../widgets/lost_found_card.dart';
+
+class LostFoundScreen extends StatefulWidget {
   const LostFoundScreen({super.key});
 
-  final List<Map<String, String>> items = const [
-    {
-      'item': 'Black Travel Bag',
-      'location': 'Arrival Hall',
-      'status': 'Found',
-    },
-    {
-      'item': 'Nigerian Passport',
-      'location': 'Security Screening Area',
-      'status': 'Reported',
-    },
-    {
-      'item': 'Phone Charger',
-      'location': 'Waiting Lounge',
-      'status': 'Found',
-    },
-  ];
+  @override
+  State<LostFoundScreen> createState() => _LostFoundScreenState();
+}
 
-  Widget itemCard(Map<String, String> item) {
-    return Card(
-      elevation: 3,
-      child: ListTile(
-        leading: const Icon(Icons.luggage),
-        title: Text(
-          item['item']!,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text('Location: ${item['location']}'),
-        trailing: Chip(label: Text(item['status']!)),
-      ),
-    );
+class _LostFoundScreenState extends State<LostFoundScreen> {
+  final LostFoundService _service = LostFoundService();
+
+  late Future<List<LostFoundModel>> _futureItems;
+
+  @override
+  void initState() {
+    super.initState();
+    _futureItems = _service.loadItems();
   }
 
   @override
@@ -42,20 +28,52 @@ class LostFoundScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Lost & Found'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ...items.map(itemCard),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.add),
-            label: const Text('Report Lost Item'),
-          ),
-        ],
+      body: FutureBuilder<List<LostFoundModel>>(
+        future: _futureItems,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(snapshot.error.toString()),
+            );
+          }
+
+          final items = snapshot.data ?? [];
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              ...items.map(
+                (item) => LostFoundCard(
+                  item: item,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              ElevatedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Lost item reporting will be available in the live version.',
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('Report Lost Item'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
-
-

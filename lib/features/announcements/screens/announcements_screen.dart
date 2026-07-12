@@ -1,39 +1,30 @@
 import 'package:flutter/material.dart';
 
-class AnnouncementsScreen extends StatelessWidget {
+import '../models/announcement_model.dart';
+import '../services/announcement_service.dart';
+import '../widgets/announcement_card.dart';
+
+class AnnouncementsScreen extends StatefulWidget {
   const AnnouncementsScreen({super.key});
 
-  final List<Map<String, String>> announcements = const [
-    {
-      'title': 'Airport Opens Early',
-      'message': 'Passengers are advised to arrive at least 2 hours before departure.',
-      'date': 'Today',
-    },
-    {
-      'title': 'Security Screening Notice',
-      'message': 'Please keep valid ID cards and travel documents ready for inspection.',
-      'date': 'Today',
-    },
-    {
-      'title': 'Taxi Pickup Area',
-      'message': 'Verified airport taxis are available at the main arrival gate.',
-      'date': 'Yesterday',
-    },
-  ];
+  @override
+  State<AnnouncementsScreen> createState() =>
+      _AnnouncementsScreenState();
+}
 
-  Widget announcementCard(Map<String, String> announcement) {
-    return Card(
-      elevation: 3,
-      child: ListTile(
-        leading: const Icon(Icons.campaign),
-        title: Text(
-          announcement['title']!,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(announcement['message']!),
-        trailing: Text(announcement['date']!),
-      ),
-    );
+class _AnnouncementsScreenState
+    extends State<AnnouncementsScreen> {
+  final AnnouncementService _service =
+      AnnouncementService();
+
+  late Future<List<AnnouncementModel>>
+      _futureAnnouncements;
+
+  @override
+  void initState() {
+    super.initState();
+    _futureAnnouncements =
+        _service.loadAnnouncements();
   }
 
   @override
@@ -42,12 +33,57 @@ class AnnouncementsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Announcements'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: announcements.map(announcementCard).toList(),
+      body: FutureBuilder<List<AnnouncementModel>>(
+        future: _futureAnnouncements,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(snapshot.error.toString()),
+            );
+          }
+
+          final announcements =
+              snapshot.data ?? [];
+
+          if (announcements.isEmpty) {
+            return const Center(
+              child: Text(
+                'No announcements available',
+              ),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: announcements.length,
+            itemBuilder: (context, index) {
+              final announcement =
+                  announcements[index];
+
+              return AnnouncementCard(
+                announcement: announcement,
+                onTap: () {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        '${announcement.title} details coming soon...',
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        },
       ),
     );
   }
 }
-
-

@@ -133,21 +133,15 @@ class HomeScreen extends StatelessWidget {
                 context: context,
                 icon: Icons.local_taxi,
                 title: 'Taxi',
-                onTap: () => protectedRoute(
-                  context,
-                  'Airport Taxi',
-                  const TaxiScreen(),
-                ),
+                onTap: () =>
+                    protectedRoute(context, 'Airport Taxi', const TaxiScreen()),
               ),
               quickAction(
                 context: context,
                 icon: Icons.hotel,
                 title: 'Hotels',
-                onTap: () => protectedRoute(
-                  context,
-                  'Hotels',
-                  const HotelsScreen(),
-                ),
+                onTap: () =>
+                    protectedRoute(context, 'Hotels', const HotelsScreen()),
               ),
               quickAction(
                 context: context,
@@ -196,5 +190,3 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-

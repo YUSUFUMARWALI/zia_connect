@@ -21,11 +21,6 @@ class SupportModel {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'subtitle': subtitle,
-      'icon': icon,
-    };
+    return {'id': id, 'title': title, 'subtitle': subtitle, 'icon': icon};
   }
 }

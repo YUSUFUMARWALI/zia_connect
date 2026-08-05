@@ -53,5 +53,3 @@ class AppColors {
     colors: [primaryDark, primaryLight],
   );
 }
-
-

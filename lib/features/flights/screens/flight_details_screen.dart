@@ -32,10 +32,7 @@ class FlightDetailsScreen extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon),
         title: Text(title),
-        subtitle: Text(
-          value,
-          style: const TextStyle(fontSize: 16),
-        ),
+        subtitle: Text(value, style: const TextStyle(fontSize: 16)),
       ),
     );
   }
@@ -43,9 +40,7 @@ class FlightDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Flight Details'),
-      ),
+      appBar: AppBar(title: const Text('Flight Details')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -63,11 +58,13 @@ class FlightDetailsScreen extends StatelessWidget {
           infoTile('Time', time, Icons.access_time),
           infoTile('Terminal', 'Terminal 1', Icons.business),
           infoTile('Gate', 'Gate A3', Icons.door_front_door),
-          infoTile('Passenger Note', 'Please arrive early for security screening.', Icons.info),
+          infoTile(
+            'Passenger Note',
+            'Please arrive early for security screening.',
+            Icons.info,
+          ),
         ],
       ),
     );
   }
 }
-
-

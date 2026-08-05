@@ -25,23 +25,16 @@ class _PrayerScreenState extends State<PrayerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Prayer Times'),
-      ),
+      appBar: AppBar(title: const Text('Prayer Times')),
       body: FutureBuilder<List<PrayerModel>>(
         future: _futurePrayers,
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            );
+            return Center(child: Text(snapshot.error.toString()));
           }
 
           final prayers = snapshot.data ?? [];
@@ -51,19 +44,12 @@ class _PrayerScreenState extends State<PrayerScreen> {
             children: [
               const Text(
                 'Prayer schedule for Zamfara International Airport',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 20),
 
-              ...prayers.map(
-                (prayer) => PrayerCard(
-                  prayer: prayer,
-                ),
-              ),
+              ...prayers.map((prayer) => PrayerCard(prayer: prayer)),
 
               const SizedBox(height: 20),
 
@@ -72,16 +58,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   leading: const Icon(Icons.explore),
                   title: const Text('Qiblah Direction'),
                   subtitle: const Text('Coming soon'),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 16,
-                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text(
-                          'Qiblah direction feature coming soon.',
-                        ),
+                        content: Text('Qiblah direction feature coming soon.'),
                       ),
                     );
                   },

@@ -2,19 +2,14 @@ import 'package:flutter/material.dart';
 import 'login_screen.dart';
 
 class LoginRequiredScreen extends StatelessWidget {
-  const LoginRequiredScreen({
-    super.key,
-    required this.featureName,
-  });
+  const LoginRequiredScreen({super.key, required this.featureName});
 
   final String featureName;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Login Required'),
-      ),
+      appBar: AppBar(title: const Text('Login Required')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Center(
@@ -30,7 +25,10 @@ class LoginRequiredScreen extends StatelessWidget {
                   Text(
                     '$featureName requires login',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   const Text(
@@ -44,7 +42,9 @@ class LoginRequiredScreen extends StatelessWidget {
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const LoginScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const LoginScreen(),
+                          ),
                         );
                       },
                       child: const Text('Login / Register'),
@@ -59,5 +59,3 @@ class LoginRequiredScreen extends StatelessWidget {
     );
   }
 }
-
-

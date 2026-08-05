@@ -23,9 +23,15 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        return ios;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for ios - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.macOS:
-        return macos;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for macos - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.windows:
         return windows;
       case TargetPlatform.linux:
@@ -57,24 +63,6 @@ class DefaultFirebaseOptions {
     storageBucket: 'zia-connect-airport.firebasestorage.app',
   );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBRTKRH94H3HA5iBuUdnIG0W06LAZzxNVw',
-    appId: '1:752739545466:ios:7345f28ce0d306106266c3',
-    messagingSenderId: '752739545466',
-    projectId: 'zia-connect-airport',
-    storageBucket: 'zia-connect-airport.firebasestorage.app',
-    iosBundleId: 'com.example.ziaConnect',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBRTKRH94H3HA5iBuUdnIG0W06LAZzxNVw',
-    appId: '1:752739545466:ios:7345f28ce0d306106266c3',
-    messagingSenderId: '752739545466',
-    projectId: 'zia-connect-airport',
-    storageBucket: 'zia-connect-airport.firebasestorage.app',
-    iosBundleId: 'com.example.ziaConnect',
-  );
-
   static const FirebaseOptions windows = FirebaseOptions(
     apiKey: 'AIzaSyD2ts-5l5YxrzRqrb2Eu06cQrzNAdIoKNQ',
     appId: '1:752739545466:web:f1cfa20370f279486266c3',
@@ -84,5 +72,3 @@ class DefaultFirebaseOptions {
     storageBucket: 'zia-connect-airport.firebasestorage.app',
   );
 }
-
-

@@ -27,9 +27,7 @@ class _TaxiScreenState extends State<TaxiScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Airport Taxi'),
-      ),
+      appBar: AppBar(title: const Text('Airport Taxi')),
       body: Column(
         children: [
           Padding(
@@ -51,17 +49,12 @@ class _TaxiScreenState extends State<TaxiScreen> {
             child: FutureBuilder<List<TaxiModel>>(
               future: _futureTaxis,
               builder: (context, snapshot) {
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text(snapshot.error.toString()),
-                  );
+                  return Center(child: Text(snapshot.error.toString()));
                 }
 
                 final taxis = snapshot.data ?? [];
@@ -71,21 +64,13 @@ class _TaxiScreenState extends State<TaxiScreen> {
                     return true;
                   }
 
-                  return taxi.driverName
-                          .toLowerCase()
-                          .contains(_search) ||
-                      taxi.vehicleType
-                          .toLowerCase()
-                          .contains(_search) ||
-                      taxi.vehicleNumber
-                          .toLowerCase()
-                          .contains(_search);
+                  return taxi.driverName.toLowerCase().contains(_search) ||
+                      taxi.vehicleType.toLowerCase().contains(_search) ||
+                      taxi.vehicleNumber.toLowerCase().contains(_search);
                 }).toList();
 
                 if (filtered.isEmpty) {
-                  return const Center(
-                    child: Text('No taxis available'),
-                  );
+                  return const Center(child: Text('No taxis available'));
                 }
 
                 return ListView.builder(

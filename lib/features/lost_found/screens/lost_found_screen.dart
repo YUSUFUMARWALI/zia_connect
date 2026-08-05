@@ -25,23 +25,16 @@ class _LostFoundScreenState extends State<LostFoundScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lost & Found'),
-      ),
+      appBar: AppBar(title: const Text('Lost & Found')),
       body: FutureBuilder<List<LostFoundModel>>(
         future: _futureItems,
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            );
+            return Center(child: Text(snapshot.error.toString()));
           }
 
           final items = snapshot.data ?? [];
@@ -49,11 +42,7 @@ class _LostFoundScreenState extends State<LostFoundScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              ...items.map(
-                (item) => LostFoundCard(
-                  item: item,
-                ),
-              ),
+              ...items.map((item) => LostFoundCard(item: item)),
 
               const SizedBox(height: 20),
 

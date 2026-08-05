@@ -15,8 +15,7 @@ class AirportGuideRepository {
       AirportGuideModel(
         id: '2',
         title: 'Security Screening',
-        description:
-            'Keep your ID, ticket and luggage ready for inspection.',
+        description: 'Keep your ID, ticket and luggage ready for inspection.',
         icon: 'security',
       ),
       AirportGuideModel(

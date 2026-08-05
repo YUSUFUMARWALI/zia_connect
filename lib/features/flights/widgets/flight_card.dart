@@ -5,11 +5,7 @@ class FlightCard extends StatelessWidget {
   final FlightModel flight;
   final VoidCallback? onTap;
 
-  const FlightCard({
-    super.key,
-    required this.flight,
-    this.onTap,
-  });
+  const FlightCard({super.key, required this.flight, this.onTap});
 
   Color _statusColor(String status) {
     switch (status.toLowerCase()) {
@@ -40,14 +36,9 @@ class FlightCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-
               Row(
                 children: [
-
-                  const Icon(
-                    Icons.flight_takeoff,
-                    size: 32,
-                  ),
+                  const Icon(Icons.flight_takeoff, size: 32),
 
                   const SizedBox(width: 12),
 
@@ -55,7 +46,6 @@ class FlightCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         Text(
                           flight.airline,
                           style: const TextStyle(
@@ -66,11 +56,8 @@ class FlightCard extends StatelessWidget {
 
                         Text(
                           flight.flightNo,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                          ),
+                          style: const TextStyle(color: Colors.grey),
                         ),
-
                       ],
                     ),
                   ),
@@ -79,7 +66,6 @@ class FlightCard extends StatelessWidget {
                     label: Text(flight.status),
                     backgroundColor: color.withValues(alpha: .15),
                   ),
-
                 ],
               ),
 
@@ -87,27 +73,20 @@ class FlightCard extends StatelessWidget {
 
               Row(
                 children: [
-
                   Expanded(
                     child: Column(
                       children: [
-
                         Text(
                           flight.origin,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
 
                         const Icon(Icons.arrow_downward),
 
                         Text(
                           flight.destination,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-
                       ],
                     ),
                   ),
@@ -115,20 +94,16 @@ class FlightCard extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-
                         Text("Terminal ${flight.terminal}"),
 
                         const SizedBox(height: 4),
 
                         Text("Gate ${flight.gate}"),
-
                       ],
                     ),
                   ),
-
                 ],
               ),
-
             ],
           ),
         ),

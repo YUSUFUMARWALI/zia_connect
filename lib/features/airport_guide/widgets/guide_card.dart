@@ -6,11 +6,7 @@ class GuideCard extends StatelessWidget {
   final AirportGuideModel item;
   final VoidCallback? onTap;
 
-  const GuideCard({
-    super.key,
-    required this.item,
-    this.onTap,
-  });
+  const GuideCard({super.key, required this.item, this.onTap});
 
   IconData get icon {
     switch (item.icon) {
@@ -37,14 +33,10 @@ class GuideCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          child: Icon(icon),
-        ),
+        leading: CircleAvatar(child: Icon(icon)),
         title: Text(
           item.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(item.description),
       ),

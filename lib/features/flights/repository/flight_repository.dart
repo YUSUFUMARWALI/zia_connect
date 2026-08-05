@@ -1,13 +1,10 @@
 import '../models/flight_model.dart';
 
 class FlightRepository {
-
   Future<List<FlightModel>> getFlights() async {
-
-    await Future.delayed(const Duration(milliseconds:600));
+    await Future.delayed(const Duration(milliseconds: 600));
 
     return [
-
       FlightModel(
         id: '1',
         airline: 'Air Peace',
@@ -15,7 +12,7 @@ class FlightRepository {
         origin: 'Abuja',
         destination: 'Gusau',
         departure: DateTime.now(),
-        arrival: DateTime.now().add(const Duration(hours:1)),
+        arrival: DateTime.now().add(const Duration(hours: 1)),
         terminal: 'T1',
         gate: 'A3',
         status: 'Boarding',
@@ -27,8 +24,8 @@ class FlightRepository {
         flightNo: 'VM204',
         origin: 'Lagos',
         destination: 'Gusau',
-        departure: DateTime.now().add(const Duration(hours:2)),
-        arrival: DateTime.now().add(const Duration(hours:3)),
+        departure: DateTime.now().add(const Duration(hours: 2)),
+        arrival: DateTime.now().add(const Duration(hours: 3)),
         terminal: 'T2',
         gate: 'B5',
         status: 'On Time',
@@ -40,14 +37,12 @@ class FlightRepository {
         flightNo: 'AZ118',
         origin: 'Kano',
         destination: 'Gusau',
-        departure: DateTime.now().add(const Duration(hours:5)),
-        arrival: DateTime.now().add(const Duration(hours:6)),
+        departure: DateTime.now().add(const Duration(hours: 5)),
+        arrival: DateTime.now().add(const Duration(hours: 6)),
         terminal: 'T1',
         gate: 'A7',
         status: 'Delayed',
       ),
-
     ];
   }
-
 }

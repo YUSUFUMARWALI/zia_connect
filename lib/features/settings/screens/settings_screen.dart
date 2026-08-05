@@ -40,22 +40,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
+      appBar: AppBar(title: const Text('Settings')),
       body: FutureBuilder<List<SettingsModel>>(
         future: _futureSettings,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            );
+            return Center(child: Text(snapshot.error.toString()));
           }
 
           if (_settings.isEmpty) {
@@ -69,8 +63,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _settings.length,
                 (index) => SettingsSwitchCard(
                   setting: _settings[index],
-                  onChanged: (value) =>
-                      _toggleSetting(index, value),
+                  onChanged: (value) => _toggleSetting(index, value),
                 ),
               ),
 

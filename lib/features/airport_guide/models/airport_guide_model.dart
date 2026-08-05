@@ -21,11 +21,6 @@ class AirportGuideModel {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'description': description,
-      'icon': icon,
-    };
+    return {'id': id, 'title': title, 'description': description, 'icon': icon};
   }
 }

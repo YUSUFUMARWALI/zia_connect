@@ -25,30 +25,22 @@ class _BookingsScreenState extends State<BookingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Bookings'),
-      ),
+      appBar: AppBar(title: const Text('My Bookings')),
       body: FutureBuilder<List<BookingModel>>(
         future: _futureBookings,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            );
+            return Center(child: Text(snapshot.error.toString()));
           }
 
           final bookings = snapshot.data ?? [];
 
           if (bookings.isEmpty) {
-            return const Center(
-              child: Text('No bookings available'),
-            );
+            return const Center(child: Text('No bookings available'));
           }
 
           return ListView.builder(

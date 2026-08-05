@@ -28,9 +28,7 @@ class _FlightsScreenState extends State<FlightsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Flight Information'),
-      ),
+      appBar: AppBar(title: const Text('Flight Information')),
       body: Column(
         children: [
           Padding(
@@ -52,17 +50,12 @@ class _FlightsScreenState extends State<FlightsScreen> {
             child: FutureBuilder<List<FlightModel>>(
               future: futureFlights,
               builder: (context, snapshot) {
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text(snapshot.error.toString()),
-                  );
+                  return Center(child: Text(snapshot.error.toString()));
                 }
 
                 final flights = snapshot.data ?? [];
@@ -70,27 +63,15 @@ class _FlightsScreenState extends State<FlightsScreen> {
                 final filtered = flights.where((flight) {
                   if (searchQuery.isEmpty) return true;
 
-                  return flight.airline
-                          .toLowerCase()
-                          .contains(searchQuery) ||
-                      flight.flightNo
-                          .toLowerCase()
-                          .contains(searchQuery) ||
-                      flight.origin
-                          .toLowerCase()
-                          .contains(searchQuery) ||
-                      flight.destination
-                          .toLowerCase()
-                          .contains(searchQuery) ||
-                      flight.status
-                          .toLowerCase()
-                          .contains(searchQuery);
+                  return flight.airline.toLowerCase().contains(searchQuery) ||
+                      flight.flightNo.toLowerCase().contains(searchQuery) ||
+                      flight.origin.toLowerCase().contains(searchQuery) ||
+                      flight.destination.toLowerCase().contains(searchQuery) ||
+                      flight.status.toLowerCase().contains(searchQuery);
                 }).toList();
 
                 if (filtered.isEmpty) {
-                  return const Center(
-                    child: Text("No flights found"),
-                  );
+                  return const Center(child: Text("No flights found"));
                 }
 
                 return ListView.builder(
@@ -107,8 +88,7 @@ class _FlightsScreenState extends State<FlightsScreen> {
                           MaterialPageRoute(
                             builder: (_) => FlightDetailsScreen(
                               flight: flight.flightNo,
-                              route:
-                                  "${flight.origin} → ${flight.destination}",
+                              route: "${flight.origin} → ${flight.destination}",
                               time:
                                   "${flight.departure.hour}:${flight.departure.minute.toString().padLeft(2, '0')}",
                               status: flight.status,

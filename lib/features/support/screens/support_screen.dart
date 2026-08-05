@@ -26,23 +26,16 @@ class _SupportScreenState extends State<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Help & Support'),
-      ),
+      appBar: AppBar(title: const Text('Help & Support')),
       body: FutureBuilder<List<SupportModel>>(
         future: _futureSupport,
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            );
+            return Center(child: Text(snapshot.error.toString()));
           }
 
           final supportItems = snapshot.data ?? [];
@@ -56,9 +49,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
-                          '${item.title} integration coming soon.',
-                        ),
+                        content: Text('${item.title} integration coming soon.'),
                       ),
                     );
                   },
@@ -69,31 +60,25 @@ class _SupportScreenState extends State<SupportScreen> {
 
               const Text(
                 'Frequently Asked Questions',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 12),
 
               const FAQCard(
-                question:
-                    'How early should I arrive at the airport?',
+                question: 'How early should I arrive at the airport?',
                 answer:
                     'Passengers are advised to arrive at least 2 hours before departure.',
               ),
 
               const FAQCard(
-                question:
-                    'Where can I find airport taxis?',
+                question: 'Where can I find airport taxis?',
                 answer:
                     'Verified airport taxis are available at the main arrival gate.',
               ),
 
               const FAQCard(
-                question:
-                    'Can I report a lost item?',
+                question: 'Can I report a lost item?',
                 answer:
                     'Yes. Use the Lost & Found section to report or check recovered items.',
               ),

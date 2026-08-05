@@ -21,10 +21,8 @@ class BookingModel {
       bookingType: map['bookingType'] ?? '',
       title: map['title'] ?? '',
       reference: map['reference'] ?? '',
-      bookingDate: DateTime.tryParse(
-            map['bookingDate'] ?? '',
-          ) ??
-          DateTime.now(),
+      bookingDate:
+          DateTime.tryParse(map['bookingDate'] ?? '') ?? DateTime.now(),
       status: map['status'] ?? '',
     );
   }

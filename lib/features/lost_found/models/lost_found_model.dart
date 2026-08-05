@@ -21,11 +21,6 @@ class LostFoundModel {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'item': item,
-      'location': location,
-      'status': status,
-    };
+    return {'id': id, 'item': item, 'location': location, 'status': status};
   }
 }

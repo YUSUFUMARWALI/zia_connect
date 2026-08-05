@@ -28,8 +28,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       await AuthService.register(
-        email: emailController.text,
-        password: passwordController.text,
+        fullName: nameController.text.trim(),
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
       );
 
       if (!mounted) return;
@@ -41,9 +42,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Registration failed: $error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Registration failed: $error')));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -100,7 +101,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: isLoading ? null : register,
-                      child: Text(isLoading ? 'Creating account...' : 'Register'),
+                      child: Text(
+                        isLoading ? 'Creating account...' : 'Register',
+                      ),
                     ),
                   ),
                 ],
@@ -112,5 +115,3 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 }
-
-

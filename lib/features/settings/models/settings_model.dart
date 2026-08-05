@@ -21,11 +21,6 @@ class SettingsModel {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'subtitle': subtitle,
-      'enabled': enabled,
-    };
+    return {'id': id, 'title': title, 'subtitle': subtitle, 'enabled': enabled};
   }
 }

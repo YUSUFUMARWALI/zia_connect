@@ -1,7 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../profile/repository/profile_repository.dart';
+
 class AuthService {
   static final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  static final ProfileRepository _profileRepository = ProfileRepository();
 
   static bool get isLoggedIn => _auth.currentUser != null;
 
@@ -18,12 +22,18 @@ class AuthService {
   }
 
   static Future<void> register({
+    required String fullName,
     required String email,
     required String password,
   }) async {
-    await _auth.createUserWithEmailAndPassword(
+    final credential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password.trim(),
+    );
+
+    await _profileRepository.createProfile(
+      user: credential.user!,
+      fullName: fullName,
     );
   }
 
@@ -31,5 +41,3 @@ class AuthService {
     await _auth.signOut();
   }
 }
-
-

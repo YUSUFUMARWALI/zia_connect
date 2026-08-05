@@ -10,5 +10,3 @@ class AppRoutes {
   static const String lostFound = '/lost-found';
   static const String support = '/support';
 }
-
-

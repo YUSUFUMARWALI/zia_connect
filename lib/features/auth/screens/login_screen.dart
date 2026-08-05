@@ -40,9 +40,9 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login failed: $error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Login failed: $error')));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -114,5 +114,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-
-

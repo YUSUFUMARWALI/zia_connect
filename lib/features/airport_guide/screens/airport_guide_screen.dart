@@ -8,8 +8,7 @@ class AirportGuideScreen extends StatefulWidget {
   const AirportGuideScreen({super.key});
 
   @override
-  State<AirportGuideScreen> createState() =>
-      _AirportGuideScreenState();
+  State<AirportGuideScreen> createState() => _AirportGuideScreenState();
 }
 
 class _AirportGuideScreenState extends State<AirportGuideScreen> {
@@ -26,31 +25,22 @@ class _AirportGuideScreenState extends State<AirportGuideScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Airport Guide'),
-      ),
+      appBar: AppBar(title: const Text('Airport Guide')),
       body: FutureBuilder<List<AirportGuideModel>>(
         future: _futureGuideItems,
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            );
+            return Center(child: Text(snapshot.error.toString()));
           }
 
           final items = snapshot.data ?? [];
 
           if (items.isEmpty) {
-            return const Center(
-              child: Text('No guide information available'),
-            );
+            return const Center(child: Text('No guide information available'));
           }
 
           return ListView.builder(
@@ -64,9 +54,7 @@ class _AirportGuideScreenState extends State<AirportGuideScreen> {
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        '${item.title} details coming soon...',
-                      ),
+                      content: Text('${item.title} details coming soon...'),
                     ),
                   );
                 },

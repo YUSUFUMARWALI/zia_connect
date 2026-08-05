@@ -3,11 +3,7 @@ class PrayerModel {
   final String name;
   final String time;
 
-  const PrayerModel({
-    required this.id,
-    required this.name,
-    required this.time,
-  });
+  const PrayerModel({required this.id, required this.name, required this.time});
 
   factory PrayerModel.fromMap(Map<String, dynamic> map) {
     return PrayerModel(
@@ -18,10 +14,6 @@ class PrayerModel {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'name': name,
-      'time': time,
-    };
+    return {'id': id, 'name': name, 'time': time};
   }
 }

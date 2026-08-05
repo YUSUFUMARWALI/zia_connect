@@ -28,5 +28,3 @@ class DashboardCard extends StatelessWidget {
     );
   }
 }
-
-

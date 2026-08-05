@@ -5,11 +5,7 @@ class TaxiCard extends StatelessWidget {
   final TaxiModel taxi;
   final VoidCallback? onTap;
 
-  const TaxiCard({
-    super.key,
-    required this.taxi,
-    this.onTap,
-  });
+  const TaxiCard({super.key, required this.taxi, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -28,10 +24,7 @@ class TaxiCard extends StatelessWidget {
                   CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.green.shade100,
-                    child: const Icon(
-                      Icons.local_taxi,
-                      color: Colors.green,
-                    ),
+                    child: const Icon(Icons.local_taxi, color: Colors.green),
                   ),
 
                   const SizedBox(width: 16),
@@ -52,18 +45,14 @@ class TaxiCard extends StatelessWidget {
 
                         Text(
                           taxi.vehicleType,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                          ),
+                          style: const TextStyle(color: Colors.grey),
                         ),
 
                         const SizedBox(height: 4),
 
                         Text(
                           taxi.vehicleNumber,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -73,9 +62,7 @@ class TaxiCard extends StatelessWidget {
                     backgroundColor: taxi.available
                         ? Colors.green.shade100
                         : Colors.red.shade100,
-                    label: Text(
-                      taxi.available ? "Available" : "Busy",
-                    ),
+                    label: Text(taxi.available ? "Available" : "Busy"),
                   ),
                 ],
               ),
@@ -87,17 +74,11 @@ class TaxiCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
-                        Icons.star,
-                        color: Colors.amber,
-                        size: 18,
-                      ),
+                      const Icon(Icons.star, color: Colors.amber, size: 18),
                       const SizedBox(width: 4),
                       Text(
                         taxi.rating.toString(),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),

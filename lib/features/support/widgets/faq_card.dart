@@ -4,11 +4,7 @@ class FAQCard extends StatelessWidget {
   final String question;
   final String answer;
 
-  const FAQCard({
-    super.key,
-    required this.question,
-    required this.answer,
-  });
+  const FAQCard({super.key, required this.question, required this.answer});
 
   @override
   Widget build(BuildContext context) {
@@ -17,15 +13,10 @@ class FAQCard extends StatelessWidget {
       child: ExpansionTile(
         title: Text(
           question,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(answer),
-          ),
+          Padding(padding: const EdgeInsets.all(16), child: Text(answer)),
         ],
       ),
     );

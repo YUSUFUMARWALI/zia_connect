@@ -21,11 +21,6 @@ class AnnouncementModel {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'message': message,
-      'date': date,
-    };
+    return {'id': id, 'title': title, 'message': message, 'date': date};
   }
 }

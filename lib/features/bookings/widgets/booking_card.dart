@@ -6,11 +6,7 @@ class BookingCard extends StatelessWidget {
   final BookingModel booking;
   final VoidCallback? onTap;
 
-  const BookingCard({
-    super.key,
-    required this.booking,
-    this.onTap,
-  });
+  const BookingCard({super.key, required this.booking, this.onTap});
 
   Color get statusColor {
     switch (booking.status.toLowerCase()) {
@@ -44,14 +40,10 @@ class BookingCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          child: Icon(bookingIcon),
-        ),
+        leading: CircleAvatar(child: Icon(bookingIcon)),
         title: Text(
           booking.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

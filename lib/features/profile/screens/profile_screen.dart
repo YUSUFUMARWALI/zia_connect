@@ -1,22 +1,43 @@
 import 'package:flutter/material.dart';
-import '../../auth/services/auth_service.dart';
+
 import '../../auth/screens/login_screen.dart';
+import '../../auth/services/auth_service.dart';
 import '../../settings/screens/settings_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+import '../models/profile_model.dart';
+import '../services/profile_service.dart';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
-  void logout(BuildContext context) {
-    AuthService.logout();
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final ProfileService _profileService = ProfileService();
+
+  late Future<ProfileModel?> _profileFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _profileFuture = _profileService.loadProfile();
+  }
+
+  Future<void> logout() async {
+    await AuthService.logout();
+
+    if (!mounted) return;
 
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
+      (_) => false,
     );
   }
 
-  void openSettings(BuildContext context) {
+  void openSettings() {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const SettingsScreen()),
@@ -43,47 +64,88 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Profile'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const CircleAvatar(
-            radius: 50,
-            child: Icon(Icons.person, size: 50),
-          ),
-          const SizedBox(height: 20),
-          const Center(
-            child: Text(
-              'Guest User',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Center(child: Text('Firebase profile coming soon')),
-          const SizedBox(height: 24),
-          profileTile(
-            icon: Icons.settings,
-            title: 'Settings',
-            subtitle: 'Language, notifications and appearance',
-            onTap: () => openSettings(context),
-          ),
-          profileTile(
-            icon: Icons.info,
-            title: 'Account Status',
-            subtitle: AuthService.isLoggedIn ? 'Logged in' : 'Guest mode',
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            onPressed: () => logout(context),
-            icon: const Icon(Icons.logout),
-            label: const Text('Logout'),
-          ),
-        ],
+      appBar: AppBar(title: const Text('My Profile')),
+      body: FutureBuilder<ProfileModel?>(
+        future: _profileFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(child: Text(snapshot.error.toString()));
+          }
+
+          final profile = snapshot.data;
+
+          if (profile == null) {
+            return const Center(child: Text('Profile not found'));
+          }
+
+          return ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const CircleAvatar(
+                radius: 50,
+                child: Icon(Icons.person, size: 50),
+              ),
+
+              const SizedBox(height: 20),
+
+              Center(
+                child: Text(
+                  profile.fullName,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 6),
+
+              Center(child: Text(profile.email)),
+
+              const SizedBox(height: 6),
+
+              Center(child: Chip(label: Text(profile.role.toUpperCase()))),
+
+              const SizedBox(height: 6),
+
+              Center(
+                child: Text(
+                  profile.emailVerified
+                      ? "Email Verified"
+                      : "Email Not Verified",
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              profileTile(
+                icon: Icons.settings,
+                title: "Settings",
+                subtitle: "Language, notifications and appearance",
+                onTap: openSettings,
+              ),
+
+              profileTile(
+                icon: Icons.person,
+                title: "Account",
+                subtitle: profile.uid,
+              ),
+
+              const SizedBox(height: 20),
+
+              ElevatedButton.icon(
+                onPressed: logout,
+                icon: const Icon(Icons.logout),
+                label: const Text("Logout"),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
-
-

@@ -6,11 +6,7 @@ class SupportCard extends StatelessWidget {
   final SupportModel support;
   final VoidCallback? onTap;
 
-  const SupportCard({
-    super.key,
-    required this.support,
-    this.onTap,
-  });
+  const SupportCard({super.key, required this.support, this.onTap});
 
   IconData _getIcon(String icon) {
     switch (icon) {
@@ -31,20 +27,13 @@ class SupportCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          child: Icon(_getIcon(support.icon)),
-        ),
+        leading: CircleAvatar(child: Icon(_getIcon(support.icon))),
         title: Text(
           support.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(support.subtitle),
-        trailing: const Icon(
-          Icons.arrow_forward_ios,
-          size: 16,
-        ),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       ),
     );
   }

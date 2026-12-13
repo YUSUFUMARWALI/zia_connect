@@ -14,7 +14,7 @@ Approval from the project owner is required before each step.
 | Firestore database | **None** (`GET /databases` returns 403 SERVICE_DISABLED) |
 | Rules releases | **None** (never deployed) |
 | Realtime Database | Disabled, no instances |
-| Client config | Correct project, appId `1:752739545466:android:bfb85f20a4cbceed6266c3`, package `com.example.zia_connect` |
+| Client config | Correct project, appId `1:752739545466:android:bfb85f20a4cbceed6266c3`, package `com.ziaconnect.airport` (Firebase registration refresh pending) |
 
 Cause of the profile and push-token failures: there is no Firestore database and
 the API is disabled. The failure is not a rules problem.
@@ -129,9 +129,7 @@ small documents and light traffic. Cloud Functions for staff provisioning
 
 ## 7. Release preparation (later stages)
 
-Not started. Open items: production application id instead of
-`com.example.zia_connect`, a real release keystore (the current release APK uses
-the debug key), iOS Firebase registration, web hosting target.
+In progress. Android application ID changed to `com.ziaconnect.airport`. Open items: Firebase Android app registration refresh, a real release keystore (the current release APK uses the debug key), iOS Firebase registration, web hosting target.
 
 ## 8. Staff functions (prepared, not deployed)
 

@@ -8,7 +8,7 @@
 PRODUCT_NAME = zia_connect
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.ziaConnect
+PRODUCT_BUNDLE_IDENTIFIER = com.ziaconnect.airport
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.ziaconnect. All rights reserved.

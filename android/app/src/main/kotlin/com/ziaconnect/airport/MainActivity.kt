@@ -1,4 +1,4 @@
-package com.example.zia_connect
+package com.ziaconnect.airport
 
 import io.flutter.embedding.android.FlutterActivity
 

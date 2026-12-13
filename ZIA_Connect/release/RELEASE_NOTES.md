@@ -8,7 +8,7 @@
 
 ## Android
 
-- Application ID: com.example.zia_connect (ties to current Firebase config; change requires Firebase reconfiguration).
+- Application ID: com.ziaconnect.airport (Firebase Android registration refresh pending).
 - Min/target SDK: Flutter defaults.
 - Signing: release build uses the debug signing key. A production signing key is required before release.
 - App icon: Flutter template icon (192x192). The approved 1254x1254 source asset is in ZIA_Connect/branding but has not been applied to the launcher icons.

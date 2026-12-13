@@ -4,7 +4,7 @@
 - CFBundleDisplayName: Zia Connect
 - CFBundleName: zia_connect
 - IPHONEOS_DEPLOYMENT_TARGET: 13.0
-- PRODUCT_BUNDLE_IDENTIFIER: com.example.ziaConnect (default, must change)
+- PRODUCT_BUNDLE_IDENTIFIER: com.ziaconnect.airport (applied)
 - App icon assets present and regenerated.
 
 ## Still needed on macOS/Xcode

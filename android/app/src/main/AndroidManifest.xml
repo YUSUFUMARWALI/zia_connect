@@ -4,7 +4,7 @@
          development only, so it must also be declared here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="zia_connect"
+        android:label="ZIA Connect"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

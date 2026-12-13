@@ -1,25 +1,25 @@
 import '../models/hotel_model.dart';
 import '../repository/hotel_repository.dart';
 
+/// Hotel list queries.
 class HotelService {
-  final HotelRepository _repository = HotelRepository();
+  HotelService({HotelRepository? repository})
+    : _repository = repository ?? FirestoreHotelRepository();
 
-  Future<List<HotelModel>> loadHotels() async {
-    return await _repository.getHotels();
-  }
+  final HotelRepository _repository;
 
-  Future<List<HotelModel>> searchHotels(String query) async {
-    final hotels = await _repository.getHotels();
+  Future<List<HotelModel>> loadHotels() => _repository.getHotels();
 
-    if (query.trim().isEmpty) {
-      return hotels;
-    }
-
-    final search = query.toLowerCase();
+  List<HotelModel> filter(List<HotelModel> hotels, String query) {
+    final search = query.trim().toLowerCase();
+    if (search.isEmpty) return hotels;
 
     return hotels.where((hotel) {
       return hotel.name.toLowerCase().contains(search) ||
-          hotel.location.toLowerCase().contains(search);
+          hotel.address.toLowerCase().contains(search) ||
+          hotel.facilities.any(
+            (facility) => facility.toLowerCase().contains(search),
+          );
     }).toList();
   }
 }

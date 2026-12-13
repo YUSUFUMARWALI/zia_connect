@@ -1,10 +1,12 @@
 import '../models/support_model.dart';
 import '../repository/support_repository.dart';
 
+/// Airport support contacts.
 class SupportService {
-  final SupportRepository _repository = SupportRepository();
+  SupportService({SupportRepository? repository})
+    : _repository = repository ?? FirestoreSupportRepository();
 
-  Future<List<SupportModel>> loadSupportOptions() async {
-    return _repository.getSupportOptions();
-  }
+  final SupportRepository _repository;
+
+  Future<SupportContact?> loadContact() => _repository.getContact();
 }

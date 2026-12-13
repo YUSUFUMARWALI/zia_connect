@@ -1,58 +1,48 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/constants/app_spacing.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/routing/app_navigator.dart';
+import '../../../shared/widgets/app_buttons.dart';
+import '../../../shared/widgets/app_states.dart';
+import '../../../shared/widgets/responsive.dart';
 import 'login_screen.dart';
 
+/// Shown whenever a private service is opened without a session.
 class LoginRequiredScreen extends StatelessWidget {
-  const LoginRequiredScreen({super.key, required this.featureName});
+  const LoginRequiredScreen({super.key, this.featureName});
 
-  final String featureName;
+  /// Service name shown in the title. Optional for a plain session end.
+  final String? featureName;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final title = featureName == null
+        ? l10n.loginRequiredTitle
+        : '${l10n.loginRequiredTitle}: $featureName';
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Login Required')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Center(
-          child: Card(
-            elevation: 5,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock, size: 70),
-                  const SizedBox(height: 16),
-                  Text(
-                    '$featureName requires login',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Please login or create an account to access this service.',
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const LoginScreen(),
-                          ),
-                        );
-                      },
-                      child: const Text('Login / Register'),
-                    ),
-                  ),
-                ],
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(
+        child: ContentWidth(
+          maxWidth: 480,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              EmptyStateView(
+                icon: Icons.lock_outline,
+                title: title,
+                message: l10n.loginRequiredBody,
               ),
-            ),
+              const SizedBox(height: AppSpacing.lg),
+              AppPrimaryButton(
+                label: l10n.loginOrRegister,
+                icon: Icons.login,
+                onPressed: () =>
+                    AppNavigator.replaceAll(context, const LoginScreen()),
+              ),
+            ],
           ),
         ),
       ),

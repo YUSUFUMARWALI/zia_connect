@@ -1,0 +1,17 @@
+{
+  "name": "zia-connect-functions",
+  "description": "Trusted server operations for ZIA Connect staff roles and audit.",
+  "private": true,
+  "main": "src/index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  }
+}

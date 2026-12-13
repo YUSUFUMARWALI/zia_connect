@@ -1,26 +1,38 @@
+/// User interface preferences for one account.
+///
+/// Stored in `users/{uid}` so they follow the passenger to another device.
 class SettingsModel {
-  final String id;
-  final String title;
-  final String subtitle;
-  final bool enabled;
-
   const SettingsModel({
-    required this.id,
-    required this.title,
-    required this.subtitle,
-    required this.enabled,
+    this.languageCode = 'en',
+    this.themeMode = 'system',
   });
 
-  factory SettingsModel.fromMap(Map<String, dynamic> map) {
+  final String languageCode;
+  final String themeMode;
+
+  factory SettingsModel.fromMap(Map<String, dynamic>? map) {
+    if (map == null) return const SettingsModel();
+    final prefs = map['preferences'];
+    if (prefs is! Map) return const SettingsModel();
     return SettingsModel(
-      id: map['id'] ?? '',
-      title: map['title'] ?? '',
-      subtitle: map['subtitle'] ?? '',
-      enabled: map['enabled'] ?? false,
+      languageCode: (prefs['languageCode'] as String?) ?? 'en',
+      themeMode: (prefs['themeMode'] as String?) ?? 'system',
     );
   }
 
   Map<String, dynamic> toMap() {
-    return {'id': id, 'title': title, 'subtitle': subtitle, 'enabled': enabled};
+    return {
+      'preferences': {
+        'languageCode': languageCode,
+        'themeMode': themeMode,
+      },
+    };
+  }
+
+  SettingsModel copyWith({String? languageCode, String? themeMode}) {
+    return SettingsModel(
+      languageCode: languageCode ?? this.languageCode,
+      themeMode: themeMode ?? this.themeMode,
+    );
   }
 }

@@ -1,39 +1,39 @@
 import 'package:flutter/material.dart';
 
-import '../models/support_model.dart';
+import '../../../core/constants/app_spacing.dart';
 
+/// One airport contact row with a copy action.
 class SupportCard extends StatelessWidget {
-  final SupportModel support;
-  final VoidCallback? onTap;
+  const SupportCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+    this.onCopy,
+  });
 
-  const SupportCard({super.key, required this.support, this.onTap});
-
-  IconData _getIcon(String icon) {
-    switch (icon) {
-      case 'phone':
-        return Icons.phone;
-      case 'emergency':
-        return Icons.emergency;
-      case 'email':
-        return Icons.email;
-      default:
-        return Icons.support_agent;
-    }
-  }
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback? onCopy;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ListTile(
-        onTap: onTap,
-        leading: CircleAvatar(child: Icon(_getIcon(support.icon))),
-        title: Text(
-          support.title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(support.subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        leading: Icon(icon, color: theme.colorScheme.primary),
+        title: Text(title, style: theme.textTheme.titleSmall),
+        subtitle: SelectableText(value),
+        trailing: onCopy == null
+            ? null
+            : IconButton(
+                tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+                icon: const Icon(Icons.copy_outlined),
+                onPressed: onCopy,
+              ),
       ),
     );
   }

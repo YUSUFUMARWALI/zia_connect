@@ -1,29 +1,31 @@
 import 'package:flutter/material.dart';
 
-import '../models/settings_model.dart';
-
+/// Generic switch row used by settings screens.
 class SettingsSwitchCard extends StatelessWidget {
-  final SettingsModel setting;
-  final ValueChanged<bool> onChanged;
-
   const SettingsSwitchCard({
     super.key,
-    required this.setting,
+    required this.title,
+    required this.subtitle,
+    required this.value,
     required this.onChanged,
+    this.icon,
   });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: SwitchListTile(
-        value: setting.enabled,
+      child: SwitchListTile.adaptive(
+        value: value,
         onChanged: onChanged,
-        title: Text(
-          setting.title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(setting.subtitle),
+        secondary: icon == null ? null : Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
       ),
     );
   }

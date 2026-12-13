@@ -1,28 +1,28 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/firebase/firebase_collections.dart';
 import '../models/support_model.dart';
 
-class SupportRepository {
-  Future<List<SupportModel>> getSupportOptions() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+/// Reads the airport support document.
+abstract class SupportRepository {
+  Future<SupportContact?> getContact();
+}
 
-    return const [
-      SupportModel(
-        id: '1',
-        title: 'Airport Support',
-        subtitle: '+234 000 000 0000',
-        icon: 'phone',
-      ),
-      SupportModel(
-        id: '2',
-        title: 'Emergency Contact',
-        subtitle: 'Airport security and medical assistance',
-        icon: 'emergency',
-      ),
-      SupportModel(
-        id: '3',
-        title: 'Email Support',
-        subtitle: 'support@ziaconnect.com',
-        icon: 'email',
-      ),
-    ];
+class FirestoreSupportRepository implements SupportRepository {
+  FirestoreSupportRepository({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
+
+  @override
+  Future<SupportContact?> getContact() async {
+    try {
+      final doc = await _firestore.doc(FirebaseCollections.supportConfig).get();
+      if (!doc.exists) return null;
+      return SupportContact.fromMap(doc.data());
+    } catch (error) {
+      throw mapError(error);
+    }
   }
 }

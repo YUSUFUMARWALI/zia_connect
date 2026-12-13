@@ -1,51 +1,42 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/firebase/firebase_collections.dart';
 import '../models/airport_guide_model.dart';
 
-class AirportGuideRepository {
-  Future<List<AirportGuideModel>> getGuideItems() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+/// Passengers read the guide. Staff publish it in Part 2.
+abstract class AirportGuideRepository {
+  Future<List<AirportGuideModel>> getItems();
+}
 
-    return const [
-      AirportGuideModel(
-        id: '1',
-        title: 'Check-in Counters',
-        description:
-            'Visit your airline counter for baggage drop and boarding pass confirmation.',
-        icon: 'check',
-      ),
-      AirportGuideModel(
-        id: '2',
-        title: 'Security Screening',
-        description: 'Keep your ID, ticket and luggage ready for inspection.',
-        icon: 'security',
-      ),
-      AirportGuideModel(
-        id: '3',
-        title: 'Prayer Room',
-        description:
-            'A dedicated prayer area is available inside the terminal.',
-        icon: 'mosque',
-      ),
-      AirportGuideModel(
-        id: '4',
-        title: 'Baggage Claim',
-        description:
-            'Collect your luggage at the baggage claim section after arrival.',
-        icon: 'luggage',
-      ),
-      AirportGuideModel(
-        id: '5',
-        title: 'ATM & Payments',
-        description:
-            'ATM and payment support points are available near the main hall.',
-        icon: 'atm',
-      ),
-      AirportGuideModel(
-        id: '6',
-        title: 'Food & Refreshments',
-        description:
-            'Restaurants and refreshment points are available throughout the airport.',
-        icon: 'food',
-      ),
-    ];
+class FirestoreAirportGuideRepository implements AirportGuideRepository {
+  FirestoreAirportGuideRepository({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
+
+  @override
+  Future<List<AirportGuideModel>> getItems() async {
+    try {
+      final snapshot = await _firestore
+          .collection(FirebaseCollections.airportServices)
+          .limit(200)
+          .get();
+
+      final items = snapshot.docs
+          .map((doc) => AirportGuideModel.fromMap(doc.id, doc.data()))
+          .where((item) => item.title.isNotEmpty)
+          .toList();
+
+      items.sort((a, b) {
+        final byOrder = a.order.compareTo(b.order);
+        if (byOrder != 0) return byOrder;
+        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      });
+
+      return items;
+    } catch (error) {
+      throw mapError(error);
+    }
   }
 }

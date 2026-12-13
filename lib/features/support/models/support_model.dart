@@ -1,26 +1,40 @@
-class SupportModel {
-  final String id;
-  final String title;
-  final String subtitle;
-  final String icon;
-
-  const SupportModel({
-    required this.id,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
+/// Airport support contacts from `app_config/support`.
+///
+/// The document is written by airport staff. An unverified or empty document
+/// must be shown as unavailable: the app does not invent phone numbers or
+/// email addresses.
+class SupportContact {
+  const SupportContact({
+    this.phone,
+    this.email,
+    this.emergencyPhone,
+    this.address,
+    this.verified = false,
   });
 
-  factory SupportModel.fromMap(Map<String, dynamic> map) {
-    return SupportModel(
-      id: map['id'] ?? '',
-      title: map['title'] ?? '',
-      subtitle: map['subtitle'] ?? '',
-      icon: map['icon'] ?? '',
-    );
-  }
+  final String? phone;
+  final String? email;
+  final String? emergencyPhone;
+  final String? address;
+  final bool verified;
 
-  Map<String, dynamic> toMap() {
-    return {'id': id, 'title': title, 'subtitle': subtitle, 'icon': icon};
+  bool get hasAnyContact =>
+      (phone ?? '').isNotEmpty ||
+      (email ?? '').isNotEmpty ||
+      (emergencyPhone ?? '').isNotEmpty ||
+      (address ?? '').isNotEmpty;
+
+  /// Contacts are shown only when staff have verified and published them.
+  bool get isUsable => verified && hasAnyContact;
+
+  factory SupportContact.fromMap(Map<String, dynamic>? map) {
+    if (map == null) return const SupportContact();
+    return SupportContact(
+      phone: (map['phone'] as String?)?.trim(),
+      email: (map['email'] as String?)?.trim(),
+      emergencyPhone: (map['emergencyPhone'] as String?)?.trim(),
+      address: (map['address'] as String?)?.trim(),
+      verified: (map['verified'] as bool?) ?? false,
+    );
   }
 }

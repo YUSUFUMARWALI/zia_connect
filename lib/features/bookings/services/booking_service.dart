@@ -1,10 +1,22 @@
 import '../models/booking_model.dart';
 import '../repository/booking_repository.dart';
 
+/// Passenger request history.
 class BookingService {
-  final BookingRepository _repository = BookingRepository();
+  BookingService({BookingRepository? repository})
+    : _repository = repository ?? FirestoreBookingRepository();
 
-  Future<List<BookingModel>> loadBookings() async {
-    return _repository.getBookings();
+  final BookingRepository _repository;
+
+  Future<List<PassengerRequestModel>> loadRequests(String uid) {
+    return _repository.getRequests(uid);
+  }
+
+  List<PassengerRequestModel> filter(
+    List<PassengerRequestModel> requests,
+    PassengerRequestType? type,
+  ) {
+    if (type == null) return requests;
+    return requests.where((request) => request.type == type).toList();
   }
 }

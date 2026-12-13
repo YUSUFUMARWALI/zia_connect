@@ -1,97 +1,79 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/constants/app_spacing.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../shared/widgets/status_chip.dart';
 import '../models/taxi_model.dart';
 
 class TaxiCard extends StatelessWidget {
-  final TaxiModel taxi;
-  final VoidCallback? onTap;
+  const TaxiCard({super.key, required this.provider, this.onTap});
 
-  const TaxiCard({super.key, required this.taxi, this.onTap});
+  final TransportProviderModel provider;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: Colors.green.shade100,
-                    child: const Icon(Icons.local_taxi, color: Colors.green),
-                  ),
-
-                  const SizedBox(width: 16),
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          taxi.driverName,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-
-                        const SizedBox(height: 4),
-
-                        Text(
-                          taxi.vehicleType,
-                          style: const TextStyle(color: Colors.grey),
-                        ),
-
-                        const SizedBox(height: 4),
-
-                        Text(
-                          taxi.vehicleNumber,
-                          style: const TextStyle(fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  Chip(
-                    backgroundColor: taxi.available
-                        ? Colors.green.shade100
-                        : Colors.red.shade100,
-                    label: Text(taxi.available ? "Available" : "Busy"),
-                  ),
-                ],
+              Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.local_taxi_rounded,
+                  color: theme.colorScheme.primary,
+                ),
               ),
-
-              const SizedBox(height: 16),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: Colors.amber, size: 18),
-                      const SizedBox(width: 4),
-                      Text(
-                        taxi.rating.toString(),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      provider.name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
-                  ),
-
-                  Text(
-                    "₦${taxi.farePerKm.toStringAsFixed(0)}/km",
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.green,
                     ),
-                  ),
-                ],
+                    if (provider.vehicleCategory.isNotEmpty)
+                      Text(
+                        '${l10n.vehicleLabel}: ${provider.vehicleCategory}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    if ((provider.serviceArea ?? '').isNotEmpty)
+                      Text(
+                        provider.serviceArea!,
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    if (provider.hasContact)
+                      Text(
+                        provider.contactPhone!,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
               ),
+              if (provider.verified)
+                StatusChip(
+                  label: l10n.verifiedLabel,
+                  color: theme.colorScheme.primary,
+                  icon: Icons.verified_outlined,
+                ),
             ],
           ),
         ),

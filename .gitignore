@@ -31,7 +31,16 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+**/build/
 /coverage/
+
+# Local Firebase emulator secrets. Never commit.
+functions/.env
+functions/.env.*
+
+# Node dependencies.
+node_modules/
+functions/node_modules/
 
 # Symbolication related
 app.*.symbols

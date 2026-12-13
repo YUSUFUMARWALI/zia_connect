@@ -1,43 +1,33 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import '../models/app_user.dart';
 
-import '../../profile/repository/profile_repository.dart';
+/// Authentication contract used by the app.
+///
+/// The Firebase implementation is [FirebaseAuthService]. Tests replace this
+/// interface with a fake, so no test needs a live Firebase project.
+abstract class AuthService {
+  AppUser? get currentUser;
 
-class AuthService {
-  static final FirebaseAuth _auth = FirebaseAuth.instance;
+  Stream<AppUser?> authStateChanges();
 
-  static final ProfileRepository _profileRepository = ProfileRepository();
+  /// Resolves after the first authentication event, so the splash screen can
+  /// route correctly instead of guessing from a null snapshot.
+  Future<AppUser?> waitForFirstAuthEvent();
 
-  static bool get isLoggedIn => _auth.currentUser != null;
+  Future<AppUser> signIn({required String email, required String password});
 
-  static User? get currentUser => _auth.currentUser;
-
-  static Future<void> login({
+  Future<AppUser> register({
     required String email,
     required String password,
-  }) async {
-    await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password.trim(),
-    );
-  }
+    String? fullName,
+  });
 
-  static Future<void> register({
-    required String fullName,
-    required String email,
-    required String password,
-  }) async {
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: email.trim(),
-      password: password.trim(),
-    );
+  Future<void> sendEmailVerification();
 
-    await _profileRepository.createProfile(
-      user: credential.user!,
-      fullName: fullName,
-    );
-  }
+  Future<void> sendPasswordReset(String email);
 
-  static Future<void> logout() async {
-    await _auth.signOut();
-  }
+  Future<void> reload();
+
+  Future<void> signOut();
+
+  Future<void> deleteAccount();
 }

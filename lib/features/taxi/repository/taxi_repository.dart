@@ -1,40 +1,43 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/firebase/firebase_collections.dart';
 import '../models/taxi_model.dart';
 
-class TaxiRepository {
-  Future<List<TaxiModel>> getAvailableTaxis() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+/// Reads verified ground transport providers. Staff publish them in Part 2.
+abstract class TransportRepository {
+  Future<List<TransportProviderModel>> getProviders();
+}
 
-    return const [
-      TaxiModel(
-        id: 'TX001',
-        driverName: 'Muhammad Bello',
-        vehicleNumber: 'ZMF-102-AA',
-        vehicleType: 'Toyota Corolla',
-        phoneNumber: '+2348012345678',
-        rating: 4.8,
-        available: true,
-        farePerKm: 250,
-      ),
-      TaxiModel(
-        id: 'TX002',
-        driverName: 'Ibrahim Musa',
-        vehicleNumber: 'ABJ-215-KD',
-        vehicleType: 'Honda Accord',
-        phoneNumber: '+2348098765432',
-        rating: 4.6,
-        available: true,
-        farePerKm: 280,
-      ),
-      TaxiModel(
-        id: 'TX003',
-        driverName: 'Aisha Sani',
-        vehicleNumber: 'KAN-887-LA',
-        vehicleType: 'Hyundai Elantra',
-        phoneNumber: '+2348076543210',
-        rating: 4.9,
-        available: true,
-        farePerKm: 270,
-      ),
-    ];
+class FirestoreTransportRepository implements TransportRepository {
+  FirestoreTransportRepository({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
+
+  @override
+  Future<List<TransportProviderModel>> getProviders() async {
+    try {
+      final snapshot = await _firestore
+          .collection(FirebaseCollections.transportProviders)
+          .where('verified', isEqualTo: true)
+          .limit(50)
+          .get();
+
+      final providers = snapshot.docs
+          .map(
+            (doc) => TransportProviderModel.fromMap(doc.id, doc.data()),
+          )
+          .where((provider) => provider.name.isNotEmpty)
+          .toList();
+
+      providers.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
+
+      return providers;
+    } catch (error) {
+      throw mapError(error);
+    }
   }
 }

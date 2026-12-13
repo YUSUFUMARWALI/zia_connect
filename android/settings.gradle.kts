@@ -23,7 +23,9 @@ plugins {
     // START: FlutterFire Configuration
     id("com.google.gms.google-services") version("4.4.4") apply false
     // END: FlutterFire Configuration
-    id("org.jetbrains.kotlin.android") version "2.2.20" apply false
+    // Raised from 2.2.20 on 2026-12-12: firebase-auth 25.0.0 ships Kotlin
+    // metadata 2.4.0, so the older compiler cannot read it.
+    id("org.jetbrains.kotlin.android") version "2.4.21" apply false
 }
 
 include(":app")

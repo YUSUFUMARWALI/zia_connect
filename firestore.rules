@@ -1,0 +1,405 @@
+rules_version = '2';
+
+// ZIA Connect - passenger rules (Part 1) and staff dashboard rules (Part 2).
+//
+// NOT DEPLOYED. Review and deploy only with explicit approval.
+//
+// Principles:
+//  - A passenger reads and writes only their own private records.
+//  - Staff-published data (flights, announcements, hotels, providers, guide)
+//    is readable by signed-in passengers and writable only by a staff role
+//    that owns that permission.
+//  - Staff identity and staff roles come from custom claims set by trusted
+//    backend code, never from a client field.
+//  - Audit entries can be created for the signed-in staff account only. No
+//    client can change or delete one.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function roleList() {
+      return request.auth.token.get('roles', []);
+    }
+
+    // True when the token carries one of the named staff roles.
+    function hasAnyRole(roleNames) {
+      return signedIn()
+        && roleList() is list
+        && roleList().hasAny(roleNames);
+    }
+
+    // Any staff account, including the Part 1 `role: 'staff'` claim. Used for
+    // reads only. Content writes need a named role.
+    function isStaff() {
+      return signedIn()
+        && (request.auth.token.get('role', '') == 'staff'
+          || hasAnyRole([
+            'super_admin', 'airport_admin', 'operations_manager',
+            'flight_operations', 'passenger_services', 'content_manager',
+            'auditor'
+          ]));
+    }
+
+    function writesFlights() {
+      return hasAnyRole([
+        'super_admin', 'airport_admin', 'operations_manager',
+        'flight_operations'
+      ]);
+    }
+
+    function writesAnnouncements() {
+      return hasAnyRole([
+        'super_admin', 'airport_admin', 'content_manager'
+      ]);
+    }
+
+    function writesContent() {
+      return hasAnyRole([
+        'super_admin', 'airport_admin', 'content_manager'
+      ]);
+    }
+
+    function handlesRequests() {
+      return hasAnyRole([
+        'super_admin', 'airport_admin', 'operations_manager',
+        'passenger_services'
+      ]);
+    }
+
+    function writesAudit() {
+      return hasAnyRole([
+        'super_admin', 'airport_admin', 'operations_manager',
+        'flight_operations', 'passenger_services', 'content_manager'
+      ]);
+    }
+
+    function readsAudit() {
+      return hasAnyRole(['super_admin', 'airport_admin', 'auditor']);
+    }
+
+    // Staff may change the work status of a passenger request, and nothing
+    // else. Contact details and the owner stay exactly as the passenger
+    // wrote them.
+    function staffStatusUpdate(allowedStatuses) {
+      return handlesRequests()
+        && request.resource.data.status in allowedStatuses
+        && request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    // Internal notes live in their own collection, so a passenger never sees
+    // them on their own request document.
+    function validStaffNote() {
+      return handlesRequests()
+        && request.resource.data.staffUid == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && textField(request.resource.data, 'collection', 60)
+        && textField(request.resource.data, 'requestId', 120)
+        && textField(request.resource.data, 'note', 1000)
+        && textField(request.resource.data, 'staffEmail', 120)
+        && request.resource.data.keys().hasOnly([
+          'collection', 'requestId', 'note', 'staffUid', 'staffEmail',
+          'updatedAt'
+        ]);
+    }
+
+    function isPassengerRole() {
+      return request.resource.data.role == 'passenger';
+    }
+
+    function textField(data, field, maxLength) {
+      return data[field] is string && data[field].size() <= maxLength;
+    }
+
+    // True when the profile document states the same verification state as the
+    // signed-in account's token. A passenger cannot claim to be verified.
+    function matchesTokenVerification() {
+      return request.resource.data.emailVerified
+        == request.auth.token.get('email_verified', false);
+    }
+
+    // ---------------------------------------------------------------- users
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isStaff();
+
+      // Profile creation must work for an unverified and for a verified
+      // passenger. A verified passenger whose profile write failed during
+      // registration can recover the profile on the next sign-in. Ownership
+      // stays with the signed-in uid, the role stays 'passenger', and the
+      // stored verification state must match the account token.
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && isPassengerRole()
+        && matchesTokenVerification()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'phone', 'role', 'photoUrl',
+          'emailVerified', 'createdAt', 'updatedAt', 'preferences'
+        ])
+        && textField(request.resource.data, 'fullName', 80)
+        && textField(request.resource.data, 'email', 120)
+        && textField(request.resource.data, 'phone', 20);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.role == 'passenger'
+        && request.resource.data.emailVerified == resource.data.emailVerified
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'phone', 'role', 'photoUrl',
+          'emailVerified', 'createdAt', 'updatedAt', 'preferences'
+        ])
+        && textField(request.resource.data, 'fullName', 80)
+        && textField(request.resource.data, 'phone', 20);
+
+      allow delete: if isOwner(uid);
+
+      // Device tokens for push notifications.
+      match /devices/{token} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // Private read marks for announcements.
+      match /announcement_reads/{announcementId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // Notification choices. Only the owner reads or changes them.
+      match /notification_preferences/{documentId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ------------------------------------------------- staff-published data
+    match /flights/{flightId} {
+      allow read: if signedIn();
+      allow write: if writesFlights();
+    }
+
+    match /airlines/{airlineId} {
+      allow read: if signedIn();
+      allow write: if writesFlights();
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if signedIn();
+      allow write: if writesAnnouncements();
+    }
+
+    match /airport_services/{serviceId} {
+      allow read: if signedIn();
+      allow write: if writesContent();
+    }
+
+    match /hotels/{hotelId} {
+      allow read: if signedIn();
+      allow write: if writesContent();
+    }
+
+    match /transport_providers/{providerId} {
+      allow read: if signedIn();
+      allow write: if writesContent();
+    }
+
+    match /app_config/{documentId} {
+      allow read: if signedIn();
+      allow write: if writesContent();
+    }
+
+    // ------------------------------------------------- private requests
+    match /accommodation_requests/{requestId} {
+      allow read: if isOwner(resource.data.ownerUid) || isStaff();
+
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'reference', 'status', 'hotelId', 'hotelName',
+          'checkIn', 'checkOut', 'rooms', 'guests', 'contactName',
+          'contactPhone', 'contactEmail', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && textField(request.resource.data, 'contactName', 80)
+        && textField(request.resource.data, 'contactPhone', 20)
+        && textField(request.resource.data, 'notes', 500);
+
+      allow update: if staffStatusUpdate([
+        'submitted', 'in_review', 'accepted', 'rejected', 'completed', 'cancelled'
+      ]);
+
+      allow delete: if false;
+    }
+
+    match /transport_requests/{requestId} {
+      allow read: if isOwner(resource.data.ownerUid) || isStaff();
+
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'reference', 'status', 'providerId', 'providerName',
+          'pickup', 'destination', 'passengers', 'pickupTime', 'contactName',
+          'contactPhone', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && textField(request.resource.data, 'pickup', 120)
+        && textField(request.resource.data, 'destination', 120)
+        && textField(request.resource.data, 'contactName', 80)
+        && textField(request.resource.data, 'contactPhone', 20)
+        && textField(request.resource.data, 'notes', 500);
+
+      allow update: if staffStatusUpdate([
+        'submitted', 'in_review', 'accepted', 'rejected', 'completed', 'cancelled'
+      ]);
+
+      allow delete: if false;
+    }
+
+    match /lost_found_reports/{reportId} {
+      allow read: if isOwner(resource.data.ownerUid) || isStaff();
+
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.type in ['lost', 'found']
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'reference', 'type', 'category', 'description',
+          'location', 'incidentDate', 'contactName', 'contactPhone',
+          'contactEmail', 'status', 'createdAt', 'updatedAt'
+        ])
+        && textField(request.resource.data, 'description', 1000)
+        && textField(request.resource.data, 'location', 120)
+        && textField(request.resource.data, 'contactName', 80)
+        && textField(request.resource.data, 'contactPhone', 20);
+
+      allow update: if staffStatusUpdate([
+        'submitted', 'in_review', 'matched', 'closed'
+      ]);
+
+      allow delete: if false;
+    }
+
+    // Passenger support requests. The passenger writes one request and reads
+    // it back. Only a staff role with request permission changes the status,
+    // and it may change nothing else.
+    match /support_requests/{requestId} {
+      allow read: if isOwner(resource.data.ownerUid) || isStaff();
+
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.category in [
+          'flight', 'baggage', 'terminal', 'accessibility',
+          'lost_item', 'feedback', 'complaint'
+        ]
+        && textField(request.resource.data, 'reference', 24)
+        && request.resource.data.reference.size() >= 8
+        && textField(request.resource.data, 'subject', 120)
+        && request.resource.data.subject.size() >= 5
+        && textField(request.resource.data, 'description', 1000)
+        && request.resource.data.description.size() >= 20
+        && textField(request.resource.data, 'contactPhone', 20)
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'reference', 'category', 'subject', 'description',
+          'contactPhone', 'status', 'createdAt', 'updatedAt'
+        ]);
+
+      allow update: if staffStatusUpdate([
+        'submitted', 'in_review', 'resolved', 'closed'
+      ]);
+
+      allow delete: if false;
+    }
+
+    // Internal staff notes on a passenger request. Passengers cannot read
+    // this collection, so a note never appears in their own records.
+    match /staff_notes/{noteId} {
+      allow read: if handlesRequests();
+      allow create, update: if validStaffNote();
+      allow delete: if handlesRequests();
+    }
+
+    // ----------------------------------------------------------- audit log
+    // Staff write one entry for their own account after a write succeeds.
+    // Trusted backend code is the final authority; it writes with the Admin
+    // SDK and bypasses these rules. No client can change or delete an entry.
+    match /audit_logs/{entryId} {
+      allow read: if readsAudit();
+
+      allow create: if writesAudit()
+        && request.resource.data.staffUid == request.auth.uid
+        && request.resource.data.at == request.time
+        && textField(request.resource.data, 'action', 80)
+        && textField(request.resource.data, 'target', 80)
+        && textField(request.resource.data, 'detail', 200)
+        && textField(request.resource.data, 'staffEmail', 120)
+        && request.resource.data.keys().hasOnly([
+          'action', 'target', 'detail', 'staffUid', 'staffEmail', 'at'
+        ]);
+
+      allow update, delete: if false;
+    }
+
+    // Staff role records. Readable by staff, never writable from a client.
+    // The Admin SDK writes the claim and the record.
+    match /staff_roles/{uid} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    // Notifications are written by staff or trusted backend only.
+    match /notifications/{notificationId} {
+      allow read: if signedIn();
+      allow write: if isStaff();
+    }
+
+    // ------------------------------------------------------- payments / QR
+    // Server-only collections. A passenger may read their own payment state,
+    // but no client may create or change one. Trusted backend code writes
+    // these documents with the Admin SDK after it verifies the provider.
+    match /payments/{paymentId} {
+      allow read: if isOwner(resource.data.ownerUid);
+      allow write: if false;
+    }
+
+    match /payment_events/{eventId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    match /qr_passes/{passId} {
+      allow read: if isOwner(resource.data.ownerUid);
+      allow write: if false;
+    }
+
+    // Redemption records. The redemption function claims the nonce and writes
+    // the record in one transaction with the Admin SDK. No client writes
+    // either collection, so a client can never declare a pass redeemed.
+    match /qr_redeem_nonces/{nonceId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    match /qr_redemptions/{redemptionId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    // Passenger request index, if it is added in Part 2.
+    match /passenger_requests/{requestId} {
+      allow read: if isOwner(resource.data.ownerUid) || isStaff();
+      allow write: if isStaff();
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

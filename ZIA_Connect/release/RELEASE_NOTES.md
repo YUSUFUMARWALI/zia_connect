@@ -8,28 +8,41 @@
 
 ## Android
 
-- Application ID: com.ziaconnect.airport (Firebase Android registration refresh pending).
-- Min/target SDK: Flutter defaults.
-- Signing: release build uses the debug signing key. A production signing key is required before release.
-- App icon: Flutter template icon (192x192). The approved 1254x1254 source asset is in ZIA_Connect/branding but has not been applied to the launcher icons.
-- Cleartext traffic: enabled only in the debug manifest.
+- Application ID: `com.ziaconnect.airport` (Firebase Android registration
+  refresh pending owner approval).
+- Min/target SDK: 24 / 36 (Flutter defaults).
+- Signing: release build uses the debug signing key. A production signing key
+  is required before release.
+- App icon: generated from the approved `ziaconnect.app icon.png` artwork
+  (Android legacy, adaptive foreground/background and iOS set).
+- Launcher label: `ZIA Connect`.
+- Cleartext traffic: enabled only in the debug manifest. Release manifest does
+  not set it.
+- Native launch screen: default white Flutter launch screen (not branded).
+- In-app splash screen: dark emerald theme with brand text.
 
 ## iOS
 
 - Not built in this environment (no macOS/Xcode).
-- Bundle identifier and provisioning must be configured on macOS.
+- Bundle identifier set to `com.ziaconnect.airport`; display name `ZIA Connect`.
+- No `GoogleService-Info.plist`, no iOS Firebase options, no Podfile, no
+  signing/provisioning. See `docs/IOS_PREPARATION.md`.
 
 ## Web (staff dashboard)
 
-- Build: flutter build web -t lib/admin_main.dart.
-- Manifest and title updated to ZIA Connect branding.
-- Favicon is the default 16x16 Flutter icon.
+- Build: `flutter build web -t lib/admin_main.dart --release`.
+- Manifest, title and generated icons use ZIA Connect branding.
+- Sign-in page verified in a local browser at 1440 x 900 and 390 x 844.
+- Signed-in screens not verified (no staff account).
 
 ## Known blockers
 
+- Firebase Android registration still points to the old package.
 - Production Firestore disabled.
 - Rules, indexes and Cloud Functions not deployed.
 - No trusted super_admin provisioned.
 - Real FCM and payment providers not configured.
 - Android release signing not configured.
+- Android/iOS native launch screens not branded.
+- Physical-device verification not done in this pass.
 - iOS build not verified.

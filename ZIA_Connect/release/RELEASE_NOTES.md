@@ -6,6 +6,18 @@
 - Version code: 1
 - Status: Pre-release (not published).
 
+## Passenger application (2026-12-19)
+
+- Language and appearance are saved to the passenger account and restored on
+  start and sign-in. Sign-out returns to the defaults.
+- Dashboard shows a passenger request summary and a notification history
+  entry.
+- Request history and support request history have "Load more" paging (20 rows
+  at a time). Support history has retry after error and pull to refresh.
+- Settings shows a privacy note and an error when the account save fails.
+- Lost-and-found reports are text only; no image upload.
+- QR validation and payment flows are unchanged and out of this scope.
+
 ## Android
 
 - Application ID: `com.ziaconnect.airport` (Firebase Android registration

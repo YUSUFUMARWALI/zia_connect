@@ -8,8 +8,11 @@ class BookingService {
 
   final BookingRepository _repository;
 
-  Future<List<PassengerRequestModel>> loadRequests(String uid) {
-    return _repository.getRequests(uid);
+  Future<List<PassengerRequestModel>> loadRequests(
+    String uid, {
+    int limit = 50,
+  }) {
+    return _repository.getRequests(uid, limit: limit);
   }
 
   List<PassengerRequestModel> filter(

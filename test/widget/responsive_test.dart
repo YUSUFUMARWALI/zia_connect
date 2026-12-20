@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zia_connect/features/announcements/services/announcement_service.dart';
+import 'package:zia_connect/features/bookings/services/booking_service.dart';
 import 'package:zia_connect/features/flights/services/flight_service.dart';
 import 'package:zia_connect/features/home/screens/home_screen.dart';
 import 'package:zia_connect/features/profile/services/profile_service.dart';
@@ -17,6 +18,7 @@ Widget dashboard() {
       repository: FakeAnnouncementRepository(),
     ),
     flightService: FlightService(repository: FakeFlightRepository()),
+    bookingService: BookingService(repository: FakeBookingRepository()),
   );
 }
 

@@ -103,6 +103,39 @@ void main() {
     expect(find.text('No requests yet'), findsOneWidget);
   });
 
+  testWidgets('requests list loads more records on demand', (tester) async {
+    final repository = FakeBookingRepository(
+      requests: [
+        for (var index = 0; index < 25; index++)
+          PassengerRequestModel(
+            id: 'r$index',
+            reference: 'ACC-${100000 + index}',
+            title: 'Hotel record $index',
+            type: PassengerRequestType.accommodation,
+            status: PassengerRequestStatus.submitted,
+            createdAt: DateTime(2026, 12, 1).add(Duration(minutes: index)),
+          ),
+      ],
+    );
+    final service = BookingService(repository: repository);
+
+    await pumpScreen(tester, BookingsScreen(service: service));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(repository.lastLimit, 20);
+    expect(find.text('Hotel record 0'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Load more'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Load more'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(repository.lastLimit, 40);
+  });
+
   testWidgets('support hides unverified contact details', (tester) async {
     await pumpScreen(
       tester,

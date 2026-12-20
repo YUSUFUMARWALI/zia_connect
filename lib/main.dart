@@ -10,6 +10,7 @@ import 'core/settings/app_settings_controller.dart';
 import 'core/startup/app_startup.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/services/auth_controller.dart';
+import 'features/settings/services/settings_service.dart';
 import 'features/splash/screens/splash_screen.dart';
 import 'shared/screens/startup_error_screen.dart';
 
@@ -31,10 +32,12 @@ class ZiaConnectApp extends StatefulWidget {
     super.key,
     required this.startup,
     this.settingsController,
+    this.settingsService,
   });
 
   final StartupResult startup;
   final AppSettingsController? settingsController;
+  final SettingsService? settingsService;
 
   @override
   State<ZiaConnectApp> createState() => _ZiaConnectAppState();
@@ -49,6 +52,10 @@ class _ZiaConnectAppState extends State<ZiaConnectApp> {
   AuthController? _auth;
   bool _isRetrying = false;
 
+  /// The account whose saved settings are applied, so one session does not
+  /// reload the settings on every rebuild.
+  String? _settingsUid;
+
   @override
   void initState() {
     super.initState();
@@ -61,12 +68,60 @@ class _ZiaConnectAppState extends State<ZiaConnectApp> {
       _auth = null;
       return;
     }
-    _auth = AuthController(
+    final auth = AuthController(
       authService: authService,
       profileRepository: _startup.profileRepository,
       initialUser: authService.currentUser,
       onBeforeSignOut: NotificationService.instance.removeToken,
     );
+    _auth = auth;
+    _settingsUid = null;
+    auth.addListener(_syncSettings);
+    _syncSettings();
+  }
+
+  SettingsService? get _settingsService {
+    final injected = widget.settingsService;
+    if (injected != null) return injected;
+    // When startup failed there is no Firebase yet, and a unit test may have
+    // no profile repository. In both cases there is nothing to load.
+    if (_startup.profileRepository == null) return null;
+    return SettingsService();
+  }
+
+  /// Applies the language and appearance saved to the signed-in account.
+  ///
+  /// Runs at startup and after sign-in, so stored settings survive an app
+  /// restart and a restored session. Signing out returns to the defaults.
+  Future<void> _syncSettings() async {
+    final auth = _auth;
+    if (auth == null) return;
+
+    final uid = auth.user?.uid;
+    if (uid == _settingsUid) return;
+    _settingsUid = uid;
+
+    if (uid == null) {
+      _settings.applyStored();
+      return;
+    }
+
+    final service = _settingsService;
+    if (service == null) return;
+
+    try {
+      final stored = await service.load(uid);
+      if (!mounted || _settingsUid != uid) return;
+      if (stored != null) {
+        _settings.applyStored(
+          languageCode: stored.languageCode,
+          themeMode: stored.themeMode,
+        );
+      }
+    } on AppException {
+      // A failed load keeps the current choice. The passenger can still set
+      // the language and appearance in Settings.
+    }
   }
 
   Future<void> _retryStartup() async {
@@ -77,6 +132,7 @@ class _ZiaConnectAppState extends State<ZiaConnectApp> {
 
     if (!mounted) return;
 
+    _auth?.removeListener(_syncSettings);
     _auth?.dispose();
     _auth = null;
 
@@ -89,6 +145,7 @@ class _ZiaConnectAppState extends State<ZiaConnectApp> {
 
   @override
   void dispose() {
+    _auth?.removeListener(_syncSettings);
     _auth?.dispose();
     if (_ownsSettings) _settings.dispose();
     super.dispose();

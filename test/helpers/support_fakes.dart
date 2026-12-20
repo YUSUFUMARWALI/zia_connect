@@ -34,9 +34,12 @@ class FakeSupportRequestRepository implements SupportRequestRepository {
     });
   }
 
+  int lastLimit = 50;
+
   @override
   Stream<List<SupportRequest>> watchMine(String uid, {int limit = 50}) {
-    return controller.stream;
+    lastLimit = limit;
+    return controller.stream.map((items) => items.take(limit).toList());
   }
 
   void dispose() => controller.close();

@@ -256,9 +256,16 @@ class FakeBookingRepository implements BookingRepository {
   FakeBookingRepository({this.requests = const []});
 
   List<PassengerRequestModel> requests;
+  int lastLimit = 50;
 
   @override
-  Future<List<PassengerRequestModel>> getRequests(String uid) async => requests;
+  Future<List<PassengerRequestModel>> getRequests(
+    String uid, {
+    int limit = 50,
+  }) async {
+    lastLimit = limit;
+    return requests.take(limit).toList();
+  }
 }
 
 class FakeSupportRepository implements SupportRepository {

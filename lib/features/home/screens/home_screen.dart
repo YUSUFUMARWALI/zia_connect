@@ -17,6 +17,10 @@ import '../../announcements/screens/announcements_screen.dart';
 import '../../announcements/widgets/announcement_card.dart';
 import '../../announcements/services/announcement_service.dart';
 import '../../auth/services/auth_controller.dart';
+import '../../bookings/models/booking_model.dart';
+import '../../bookings/screens/bookings_screen.dart';
+import '../../bookings/services/booking_service.dart';
+import '../../bookings/widgets/booking_card.dart';
 import '../../flights/models/flight_model.dart';
 import '../../flights/screens/flight_details_screen.dart';
 import '../../flights/screens/flight_screen.dart';
@@ -24,6 +28,7 @@ import '../../flights/services/flight_service.dart';
 import '../../flights/widgets/flight_card.dart';
 import '../../hotels/screens/hotels_screen.dart';
 import '../../lost_found/screens/lost_found_screen.dart';
+import '../../notifications/screens/notification_history_screen.dart';
 import '../../prayer/screens/prayer_screen.dart';
 import '../../profile/models/profile_model.dart';
 import '../../profile/services/profile_service.dart';
@@ -40,11 +45,13 @@ class HomeScreen extends StatefulWidget {
     this.profileService,
     this.announcementService,
     this.flightService,
+    this.bookingService,
   });
 
   final ProfileService? profileService;
   final AnnouncementService? announcementService;
   final FlightService? flightService;
+  final BookingService? bookingService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -57,11 +64,14 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.announcementService ?? AnnouncementService();
   late final FlightService _flightService =
       widget.flightService ?? FlightService();
+  late final BookingService _bookingService =
+      widget.bookingService ?? BookingService();
 
   String? _uid;
   late Future<ProfileModel?> _futureProfile;
   late Future<List<AnnouncementModel>> _futureUpdates;
   late Future<FlightModel?> _futureNextFlight;
+  late Future<List<PassengerRequestModel>> _futureRequests;
 
   @override
   void initState() {
@@ -77,6 +87,17 @@ class _HomeScreenState extends State<HomeScreen> {
         : _profileService.loadProfile(uid);
     _futureUpdates = _loadUpdates();
     _futureNextFlight = _loadNextFlight();
+    _futureRequests = _loadRequests();
+  }
+
+  Future<List<PassengerRequestModel>> _loadRequests() async {
+    final uid = _uid;
+    if (uid == null) return const [];
+    try {
+      return await _bookingService.loadRequests(uid, limit: 20);
+    } on AppException {
+      return const [];
+    }
   }
 
   Future<List<AnnouncementModel>> _loadUpdates() async {
@@ -105,6 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _futureProfile.then((_) {}),
       _futureUpdates.then((_) {}),
       _futureNextFlight.then((_) {}),
+      _futureRequests.then((_) {}),
     ]);
   }
 
@@ -124,6 +146,14 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(l10n.appName),
         actions: [
+          IconButton(
+            tooltip: l10n.notificationHistoryTitle,
+            icon: const Icon(Icons.notifications_none_outlined),
+            onPressed: () => AppNavigator.push(
+              context,
+              const NotificationHistoryScreen(),
+            ),
+          ),
           IconButton(
             tooltip: l10n.supportTitle,
             icon: const Icon(Icons.help_outline),
@@ -147,6 +177,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: AppSpacing.md),
                 SectionHeader(title: l10n.quickServices),
                 _ServiceGrid(onOpen: (screen) => AppNavigator.push(context, screen)),
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(
+                  title: l10n.requestsTitle,
+                  actionLabel: l10n.viewAll,
+                  onAction: () => AppNavigator.push(
+                    context,
+                    const BookingsScreen(),
+                  ),
+                ),
+                _RequestsSummary(
+                  future: _futureRequests,
+                  onOpen: () => AppNavigator.push(
+                    context,
+                    const BookingsScreen(),
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 SectionHeader(
                   title: l10n.upcomingFlight,
@@ -386,6 +432,100 @@ class _ServiceTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RequestsSummary extends StatelessWidget {
+  const _RequestsSummary({required this.future, required this.onOpen});
+
+  final Future<List<PassengerRequestModel>> future;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    return FutureBuilder<List<PassengerRequestModel>>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Center(
+                child: SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
+          );
+        }
+
+        final requests = snapshot.data ?? const <PassengerRequestModel>[];
+        if (requests.isEmpty) {
+          return Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.noRequestsTitle, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(l10n.noRequestsBody, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final open = requests.where((item) => item.status.isOpen).length;
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          requests.first.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      StatusChip(
+                        label: requests.first.status.label(l10n),
+                        color: requestStatusColor(requests.first.status),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${requests.first.reference} · ${requests.first.type.label(l10n)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    '${l10n.requestsSummaryOpenLabel}: $open · '
+                    '${l10n.requestsSummaryTotalLabel}: ${requests.length}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

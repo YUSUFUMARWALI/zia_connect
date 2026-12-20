@@ -28,6 +28,7 @@ class SettingsScreen extends StatelessWidget {
     final uid = context.read<AuthController>().user?.uid;
     if (uid == null) return;
 
+    final l10n = context.l10n;
     try {
       await (settingsService ?? SettingsService()).save(
         uid,
@@ -36,8 +37,13 @@ class SettingsScreen extends StatelessWidget {
           themeMode: controller.themeMode.name,
         ),
       );
-    } on AppException {
-      // Preferences stay local to this session when the save fails.
+    } on AppException catch (error) {
+      // The change still applies on this device for now. Tell the passenger
+      // that the account copy is not saved yet.
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message(l10n))),
+      );
     }
   }
 
@@ -163,6 +169,12 @@ class SettingsScreen extends StatelessWidget {
                             context,
                             const OnboardingScreen(),
                           ),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.shield_outlined),
+                          title: Text(l10n.settingsPrivacyTitle),
+                          subtitle: Text(l10n.settingsPrivacyBody),
                         ),
                         const Divider(height: 1),
                         ListTile(

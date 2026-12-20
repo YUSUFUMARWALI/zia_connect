@@ -8,7 +8,7 @@ import '../models/booking_model.dart';
 
 /// Reads only the requests that belong to one passenger.
 abstract class BookingRepository {
-  Future<List<PassengerRequestModel>> getRequests(String uid);
+  Future<List<PassengerRequestModel>> getRequests(String uid, {int limit = 50});
 }
 
 class FirestoreBookingRepository implements BookingRepository {
@@ -18,23 +18,26 @@ class FirestoreBookingRepository implements BookingRepository {
   final FirebaseFirestore _firestore;
 
   @override
-  Future<List<PassengerRequestModel>> getRequests(String uid) async {
+  Future<List<PassengerRequestModel>> getRequests(
+    String uid, {
+    int limit = 50,
+  }) async {
     try {
       final results = await Future.wait([
         _firestore
             .collection(FirebaseCollections.accommodationRequests)
             .where('ownerUid', isEqualTo: uid)
-            .limit(50)
+            .limit(limit)
             .get(),
         _firestore
             .collection(FirebaseCollections.transportRequests)
             .where('ownerUid', isEqualTo: uid)
-            .limit(50)
+            .limit(limit)
             .get(),
         _firestore
             .collection(FirebaseCollections.lostFoundReports)
             .where('ownerUid', isEqualTo: uid)
-            .limit(50)
+            .limit(limit)
             .get(),
       ]);
 

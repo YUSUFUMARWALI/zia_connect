@@ -179,7 +179,9 @@ void main() {
       expect(find.textContaining('ZIA-M9K2QX4T-7QX4'), findsWidgets);
     });
 
-    testWidgets('shows a safe error when the list fails', (tester) async {
+    testWidgets('shows a safe error with a retry when the list fails', (
+      tester,
+    ) async {
       final repository = FakeSupportRequestRepository();
       await pumpScreen(
         tester,
@@ -191,6 +193,49 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('No connection to airport services'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      repository.controller.add(const <SupportRequest>[]);
+      await tester.pumpAndSettle();
+      expect(find.text('No support request yet'), findsOneWidget);
+    });
+
+    testWidgets('loads more requests on demand', (tester) async {
+      final repository = FakeSupportRequestRepository();
+      await pumpScreen(
+        tester,
+        SupportRequestHistoryScreen(
+          service: SupportRequestService(repository: repository),
+        ),
+      );
+      repository.controller.add([
+        for (var index = 0; index < 25; index++)
+          SupportRequest(
+            id: 'ZIA-REF-$index',
+            reference: 'ZIA-REF-$index',
+            category: SupportCategory.feedback,
+            subject: 'Request number $index',
+            description: 'A description that is long enough for the record.',
+            status: SupportRequestStatus.submitted,
+            createdAt: DateTime.utc(2026, 12, 1).add(Duration(minutes: index)),
+          ),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(repository.lastLimit, 20);
+      expect(find.text('Request number 0'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Load more'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Load more'));
+      await tester.pumpAndSettle();
+
+      expect(repository.lastLimit, 40);
     });
   });
 

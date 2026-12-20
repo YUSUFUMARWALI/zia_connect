@@ -30,6 +30,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
   late final BookingService _service = widget.service ?? BookingService();
   late Future<List<PassengerRequestModel>> _futureRequests;
 
+  /// Rows requested for each request collection. "Load more" raises it.
+  int _limit = 20;
+
   PassengerRequestType? _type;
 
   @override
@@ -42,7 +45,14 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final uid = context.read<AuthController>().user?.uid;
     _futureRequests = uid == null
         ? Future<List<PassengerRequestModel>>.value(const [])
-        : _service.loadRequests(uid);
+        : _service.loadRequests(uid, limit: _limit);
+  }
+
+  void _loadMore() {
+    setState(() {
+      _limit += 20;
+      _load();
+    });
   }
 
   Future<void> _refresh() async {
@@ -218,12 +228,24 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       );
                     }
 
+                    final hasMore =
+                        (snapshot.data?.length ?? 0) >= _limit;
+
                     return RefreshIndicator(
                       onRefresh: _refresh,
                       child: ListView.builder(
                         padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                        itemCount: requests.length,
+                        itemCount: requests.length + (hasMore ? 1 : 0),
                         itemBuilder: (context, index) {
+                          if (index >= requests.length) {
+                            return Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: OutlinedButton(
+                                onPressed: _loadMore,
+                                child: Text(l10n.loadMore),
+                              ),
+                            );
+                          }
                           final request = requests[index];
                           return BookingCard(
                             request: request,

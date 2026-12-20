@@ -77,6 +77,7 @@ async function query(structuredQuery, as) {
 const S = (value) => ({ stringValue: value });
 const B = (value) => ({ booleanValue: value });
 const T = (value) => ({ timestampValue: value });
+const I = (value) => ({ integerValue: value });
 
 async function seed(path, fields, as = 'admin') {
   const index = path.lastIndexOf('/');
@@ -497,6 +498,382 @@ async function main() {
     limit: 26,
   });
   expectDenied('signed-out user cannot list support requests', unauthList);
+
+  // ------------------------------------------------ passenger workflows
+  const passengerP = { uid: 'uid-p1' };
+  const passengerQ = { uid: 'uid-p2' };
+  const profileFields = (uid, fullName) => ({
+    uid: S(uid),
+    fullName: S(fullName),
+    email: S(`${uid}@example.com`),
+    phone: S('08012345678'),
+    role: S('passenger'),
+    emailVerified: B(false),
+  });
+
+  expectAllowed(
+    'passenger creates own profile',
+    await createWithServerTime('users/uid-p1', profileFields('uid-p1', 'Passenger One'), passengerP),
+  );
+  expectDenied(
+    'passenger cannot create a profile for another passenger',
+    await createWithServerTime('users/uid-p2', profileFields('uid-p2', 'Passenger Two'), passengerP),
+  );
+  expectAllowed(
+    'passenger reads own profile',
+    await call('/users/uid-p1', { as: passengerP }),
+  );
+  expectDenied(
+    'another passenger cannot read that profile',
+    await call('/users/uid-p1', { as: passengerQ }),
+  );
+  expectAllowed(
+    'passenger updates own phone number',
+    await call('/users/uid-p1?updateMask.fieldPaths=phone', {
+      method: 'PATCH',
+      as: passengerP,
+      body: { fields: { phone: S('08099999999') } },
+    }),
+  );
+  expectDenied(
+    'passenger cannot change own role',
+    await call('/users/uid-p1?updateMask.fieldPaths=role', {
+      method: 'PATCH',
+      as: passengerP,
+      body: { fields: { role: S('staff') } },
+    }),
+  );
+  expectAllowed(
+    'passenger saves language and appearance on the profile',
+    await call('/users/uid-p1?updateMask.fieldPaths=preferences', {
+      method: 'PATCH',
+      as: passengerP,
+      body: {
+        fields: {
+          preferences: {
+            mapValue: {
+              fields: {
+                languageCode: S('ha'),
+                themeMode: S('dark'),
+              },
+            },
+          },
+        },
+      },
+    }),
+  );
+  expectDenied(
+    'another passenger cannot change those settings',
+    await call('/users/uid-p1?updateMask.fieldPaths=preferences', {
+      method: 'PATCH',
+      as: passengerQ,
+      body: { fields: { preferences: { mapValue: { fields: { languageCode: S('en') } } } } },
+    }),
+  );
+
+  // Published airport information: readable by any signed-in passenger only.
+  await seed('announcements/ann-1', {
+    title: S('Runway works'),
+    body: S('Use the west gate.'),
+    category: S('notice'),
+    publishedAt: T('2026-12-01T00:00:00Z'),
+  });
+  await seed('airport_services/svc-1', {
+    name: S('Information desk'),
+    category: S('information'),
+    location: S('Departure hall'),
+    description: S('Ask airport staff for help.'),
+    order: I(1),
+  });
+  await seed('hotels/h-verified', {
+    name: S('Airport View Hotel'),
+    address: S('Gusau'),
+    verified: B(true),
+  });
+  await seed('hotels/h-unverified', {
+    name: S('Unverified Lodge'),
+    address: S('Gusau'),
+    verified: B(false),
+  });
+  await seed('transport_providers/tp-verified', {
+    name: S('City Taxi'),
+    vehicleCategory: S('Taxi'),
+    verified: B(true),
+  });
+
+  const announcements = await query(
+    {
+      from: [{ collectionId: 'announcements' }],
+      orderBy: [{ field: { fieldPath: 'publishedAt' }, direction: 'DESCENDING' }],
+      limit: 50,
+    },
+    passengerP,
+  );
+  expectAllowed('passenger lists published announcements', announcements);
+  check(
+    'announcement list returns the published record',
+    announcements.docs.length === 1 && announcements.docs[0].id === 'ann-1',
+    announcements.docs.map((doc) => doc.id).join(','),
+  );
+  expectDenied(
+    'signed-out user cannot read announcements',
+    await call('/announcements/ann-1'),
+  );
+  expectDenied(
+    'passenger cannot publish an announcement',
+    await call('/announcements/ann-2?updateMask.fieldPaths=title', {
+      method: 'PATCH',
+      as: passengerP,
+      body: { fields: { title: S('Changed') } },
+    }),
+  );
+  expectAllowed(
+    'passenger reads airport services',
+    await query({ from: [{ collectionId: 'airport_services' }], limit: 200 }, passengerP),
+  );
+  const verifiedHotels = await query(
+    {
+      from: [{ collectionId: 'hotels' }],
+      where: equal('verified', B(true)),
+      limit: 50,
+    },
+    passengerP,
+  );
+  expectAllowed('passenger lists verified hotels', verifiedHotels);
+  check(
+    'hotel list keeps only verified hotels',
+    verifiedHotels.docs.length === 1 && verifiedHotels.docs[0].id === 'h-verified',
+    verifiedHotels.docs.map((doc) => doc.id).join(','),
+  );
+  expectAllowed(
+    'passenger lists verified transport providers',
+    await query(
+      {
+        from: [{ collectionId: 'transport_providers' }],
+        where: equal('verified', B(true)),
+        limit: 50,
+      },
+      passengerP,
+    ),
+  );
+  const readMark = (as) =>
+    call('/users/uid-p1/announcement_reads/ann-1?updateMask.fieldPaths=readAt', {
+      method: 'PATCH',
+      as,
+      body: { fields: { readAt: T('2026-12-02T00:00:00Z') } },
+    });
+  expectAllowed(
+    'passenger records an announcement read mark',
+    await readMark(passengerP),
+  );
+  expectDenied(
+    'another passenger cannot write that read mark',
+    await readMark(passengerQ),
+  );
+
+  // Accommodation request: create, own history, isolation, staff status.
+  expectAllowed(
+    'passenger submits an accommodation request',
+    await createWithServerTime(
+      'accommodation_requests/acc-p1',
+      {
+        ownerUid: S('uid-p1'),
+        reference: S('ACC-P1'),
+        status: S('submitted'),
+        hotelId: S('h-verified'),
+        hotelName: S('Airport View Hotel'),
+        checkIn: T('2026-12-20T00:00:00Z'),
+        checkOut: T('2026-12-22T00:00:00Z'),
+        rooms: I(1),
+        guests: I(2),
+        contactName: S('Passenger One'),
+        contactPhone: S('08012345678'),
+        contactEmail: S(''),
+        notes: S(''),
+      },
+      passengerP,
+    ),
+  );
+  const ownAccommodation = await query(
+    {
+      from: [{ collectionId: 'accommodation_requests' }],
+      where: equal('ownerUid', S('uid-p1')),
+      limit: 20,
+    },
+    passengerP,
+  );
+  expectAllowed('passenger lists own accommodation requests', ownAccommodation);
+  check(
+    'accommodation history holds only own request',
+    ownAccommodation.docs.length === 1 && ownAccommodation.docs[0].id === 'acc-p1',
+    ownAccommodation.docs.map((doc) => doc.id).join(','),
+  );
+  expectDenied(
+    'another passenger cannot read that accommodation request',
+    await call('/accommodation_requests/acc-p1', { as: passengerQ }),
+  );
+  expectDenied(
+    'passenger cannot accept their own accommodation request',
+    await call('/accommodation_requests/acc-p1?updateMask.fieldPaths=status', {
+      method: 'PATCH',
+      as: passengerP,
+      body: { fields: { status: S('accepted') } },
+    }),
+  );
+  expectAllowed(
+    'passenger services accepts the accommodation request',
+    await call('/accommodation_requests/acc-p1?updateMask.fieldPaths=status', {
+      method: 'PATCH',
+      as: supportUser,
+      body: { fields: { status: S('accepted') } },
+    }),
+  );
+
+  // Transport request: create, own history, isolation.
+  expectAllowed(
+    'passenger submits a transport request',
+    await createWithServerTime(
+      'transport_requests/trp-p1',
+      {
+        ownerUid: S('uid-p1'),
+        reference: S('TRP-P1'),
+        status: S('submitted'),
+        providerId: S('tp-verified'),
+        providerName: S('City Taxi'),
+        pickup: S('Arrival hall'),
+        destination: S('Gusau city centre'),
+        passengers: I(1),
+        pickupTime: T('2026-12-20T10:00:00Z'),
+        contactName: S('Passenger One'),
+        contactPhone: S('08012345678'),
+        notes: S(''),
+      },
+      passengerP,
+    ),
+  );
+  expectAllowed(
+    'passenger lists own transport requests',
+    await query(
+      {
+        from: [{ collectionId: 'transport_requests' }],
+        where: equal('ownerUid', S('uid-p1')),
+        limit: 20,
+      },
+      passengerP,
+    ),
+  );
+  expectDenied(
+    'another passenger cannot read that transport request',
+    await call('/transport_requests/trp-p1', { as: passengerQ }),
+  );
+  expectDenied(
+    'passenger cannot create a transport request for another owner',
+    await createWithServerTime(
+      'transport_requests/trp-p2',
+      {
+        ownerUid: S('uid-p2'),
+        reference: S('TRP-P2'),
+        status: S('submitted'),
+        providerId: S('tp-verified'),
+        providerName: S('City Taxi'),
+        pickup: S('Arrival hall'),
+        destination: S('Gusau city centre'),
+        passengers: I(1),
+        pickupTime: T('2026-12-20T10:00:00Z'),
+        contactName: S('Passenger One'),
+        contactPhone: S('08012345678'),
+        notes: S(''),
+      },
+      passengerP,
+    ),
+  );
+
+  // Lost-and-found report: create, own list, isolation.
+  expectAllowed(
+    'passenger submits a lost-and-found report',
+    await createWithServerTime(
+      'lost_found_reports/lf-p1',
+      {
+        ownerUid: S('uid-p1'),
+        reference: S('LF-P1'),
+        type: S('lost'),
+        category: S('documents'),
+        description: S('A brown wallet with a student card.'),
+        location: S('Departure hall'),
+        incidentDate: T('2026-12-18T00:00:00Z'),
+        contactName: S('Passenger One'),
+        contactPhone: S('08012345678'),
+        contactEmail: S(''),
+        status: S('submitted'),
+      },
+      passengerP,
+    ),
+  );
+  const ownReports = await query(
+    {
+      from: [{ collectionId: 'lost_found_reports' }],
+      where: equal('ownerUid', S('uid-p1')),
+      limit: 20,
+    },
+    passengerP,
+  );
+  expectAllowed('passenger lists own lost-and-found reports', ownReports);
+  check(
+    'lost-and-found list holds the own report',
+    ownReports.docs.length === 1 && ownReports.docs[0].id === 'lf-p1',
+    ownReports.docs.map((doc) => doc.id).join(','),
+  );
+  expectDenied(
+    'another passenger cannot read that lost-and-found report',
+    await call('/lost_found_reports/lf-p1', { as: passengerQ }),
+  );
+
+  // Notification preferences and device token for the signed-in passenger.
+  expectAllowed(
+    'passenger saves notification preferences',
+    await createWithServerTime(
+      'users/uid-p1/notification_preferences/prefs',
+      {
+        flightUpdates: B(true),
+        announcements: B(false),
+        requestUpdates: B(true),
+      },
+      passengerP,
+      ['updatedAt'],
+    ),
+  );
+  expectAllowed(
+    'passenger reads own notification preferences',
+    await call('/users/uid-p1/notification_preferences/prefs', { as: passengerP }),
+  );
+  expectDenied(
+    'another passenger cannot read those notification preferences',
+    await call('/users/uid-p1/notification_preferences/prefs', { as: passengerQ }),
+  );
+  const saveToken = (token, as) =>
+    call(
+      `/users/uid-p1/devices/${token}?updateMask.fieldPaths=token&updateMask.fieldPaths=platform&updateMask.fieldPaths=updatedAt`,
+      {
+        method: 'PATCH',
+        as,
+        body: {
+          fields: {
+            token: S(token),
+            platform: S('android'),
+            updatedAt: T('2026-12-02T00:00:00Z'),
+          },
+        },
+      },
+    );
+  expectAllowed('passenger saves own device token', await saveToken('tok-p1', passengerP));
+  expectDenied(
+    'another passenger cannot save a device token for that account',
+    await saveToken('tok-p2', passengerQ),
+  );
+  expectAllowed(
+    'passenger removes own device token on sign out',
+    await call('/users/uid-p1/devices/tok-p1', { method: 'DELETE', as: passengerP }),
+  );
 }
 
 try {

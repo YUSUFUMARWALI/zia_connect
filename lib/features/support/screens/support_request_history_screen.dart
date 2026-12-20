@@ -30,14 +30,40 @@ class _SupportRequestHistoryScreenState
   Stream<List<SupportRequest>>? _stream;
   String? _uid;
 
+  /// Last rows shown. They stay on screen while a wider query loads, so a
+  /// "Load more" tap does not flash an empty loading page.
+  List<SupportRequest>? _lastItems;
+
+  /// Rows requested for the live query. "Load more" raises it.
+  int _limit = 20;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final uid = context.watch<AuthController>().user?.uid;
     if (uid != _uid) {
       _uid = uid;
-      _stream = uid == null ? null : _service.watchMine(uid);
+      _limit = 20;
+      _stream = uid == null ? null : _service.watchMine(uid, limit: _limit);
     }
+  }
+
+  /// Starts the live query again after an error or a refresh request.
+  void _reload() {
+    final uid = _uid;
+    if (uid == null) return;
+    setState(() {
+      _stream = _service.watchMine(uid, limit: _limit);
+    });
+  }
+
+  void _loadMore() {
+    final uid = _uid;
+    if (uid == null) return;
+    setState(() {
+      _limit += 20;
+      _stream = _service.watchMine(uid, limit: _limit);
+    });
   }
 
   Color _statusColor(SupportRequestStatus status) {
@@ -135,6 +161,7 @@ class _SupportRequestHistoryScreenState
                 )
               : StreamBuilder<List<SupportRequest>>(
                   stream: stream,
+                  initialData: _lastItems,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
                       final error = snapshot.error;
@@ -142,9 +169,13 @@ class _SupportRequestHistoryScreenState
                         message: error is AppException
                             ? error.message(l10n)
                             : l10n.errorGeneric,
+                        onRetry: () async => _reload(),
                       );
                     }
-                    if (snapshot.connectionState == ConnectionState.waiting) {
+                    if (snapshot.hasData) {
+                      _lastItems = snapshot.data;
+                    } else if (snapshot.connectionState ==
+                        ConnectionState.waiting) {
                       return const LoadingView();
                     }
 
@@ -158,30 +189,43 @@ class _SupportRequestHistoryScreenState
                       );
                     }
 
-                    return ListView.separated(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      itemCount: requests.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: AppSpacing.sm),
-                      itemBuilder: (context, index) {
-                        final request = requests[index];
-                        return Card(
-                          child: ListTile(
-                            leading: const Icon(Icons.confirmation_number_outlined),
-                            title: Text(request.subject),
-                            subtitle: Text(
-                              '${request.reference} · '
-                              '${request.category.label(l10n)}'
-                              '${request.createdAt == null ? '' : ' · ${_formatDate(request.createdAt!)}'}',
+                    final hasMore = requests.length >= _limit;
+
+                    return RefreshIndicator(
+                      onRefresh: () async => _reload(),
+                      child: ListView.separated(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        itemCount: requests.length + (hasMore ? 1 : 0),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: AppSpacing.sm),
+                        itemBuilder: (context, index) {
+                          if (index >= requests.length) {
+                            return OutlinedButton(
+                              onPressed: _loadMore,
+                              child: Text(l10n.loadMore),
+                            );
+                          }
+                          final request = requests[index];
+                          return Card(
+                            child: ListTile(
+                              leading: const Icon(
+                                Icons.confirmation_number_outlined,
+                              ),
+                              title: Text(request.subject),
+                              subtitle: Text(
+                                '${request.reference} · '
+                                '${request.category.label(l10n)}'
+                                '${request.createdAt == null ? '' : ' · ${_formatDate(request.createdAt!)}'}',
+                              ),
+                              trailing: StatusChip(
+                                label: request.status.label(l10n),
+                                color: _statusColor(request.status),
+                              ),
+                              onTap: () => _open(request),
                             ),
-                            trailing: StatusChip(
-                              label: request.status.label(l10n),
-                              color: _statusColor(request.status),
-                            ),
-                            onTap: () => _open(request),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     );
                   },
                 ),

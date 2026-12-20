@@ -62,6 +62,6 @@ class SupportRequestService {
     return reference;
   }
 
-  Stream<List<SupportRequest>> watchMine(String uid) =>
-      _repository.watchMine(uid);
+  Stream<List<SupportRequest>> watchMine(String uid, {int limit = 50}) =>
+      _repository.watchMine(uid, limit: limit);
 }

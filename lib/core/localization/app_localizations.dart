@@ -406,6 +406,11 @@ class AppLocalizations {
   String get supportCategoryFeedback => _t('supportCategoryFeedback');
   String get supportCategoryComplaint => _t('supportCategoryComplaint');
 
+  // Dashboard and lists.
+  String get requestsSummaryOpenLabel => _t('requestsSummaryOpenLabel');
+  String get requestsSummaryTotalLabel => _t('requestsSummaryTotalLabel');
+  String get loadMore => _t('loadMore');
+
   // Notifications.
   String get notificationsLabel => _t('notificationsLabel');
   String get notificationsFlights => _t('notificationsFlights');
@@ -423,6 +428,10 @@ class AppLocalizations {
   String get notificationHistoryEmpty => _t('notificationHistoryEmpty');
   String get notificationHistoryEmptyBody =>
       _t('notificationHistoryEmptyBody');
+
+  // Settings privacy.
+  String get settingsPrivacyTitle => _t('settingsPrivacyTitle');
+  String get settingsPrivacyBody => _t('settingsPrivacyBody');
 
   static const Map<String, String> _en = {
     'appName': 'ZIA Connect',
@@ -727,7 +736,13 @@ class AppLocalizations {
     'tourLabel': 'Welcome tour',
     'tourSubtitle': 'See what ZIA Connect can do',
     'preferencesNote':
-        'Language and appearance are kept for this session. Saving them to your account needs approval.',
+        'Language and appearance are saved to your account and restored when you sign in.',
+    'settingsPrivacyTitle': 'Privacy',
+    'settingsPrivacyBody':
+        'Your profile, requests and contact details are visible only to you and airport staff.',
+    'requestsSummaryOpenLabel': 'Open requests',
+    'requestsSummaryTotalLabel': 'Total requests',
+    'loadMore': 'Load more',
     'tourTitle1': 'Your airport companion',
     'tourBody1':
         'Follow arrivals and departures, and read the latest airport announcements.',
@@ -1098,7 +1113,13 @@ class AppLocalizations {
     'tourLabel': 'Ziyarar maraba',
     'tourSubtitle': 'Duba abin da ZIA Connect zai iya yi',
     'preferencesNote':
-        'Harshe da kamanni ana ajiye su na wannan zama. Ajiye su a asusunka na bukatar izini.',
+        'Ana ajiye harshe da kamanni a asusunka, ana dawo da su idan ka shiga.',
+    'settingsPrivacyTitle': 'Sirri',
+    'settingsPrivacyBody':
+        'Bayanan martabarka, buƙatunka da bayanan tuntuɓarka kai da ma\'aikatan filin jirgin ne kawai ke gani.',
+    'requestsSummaryOpenLabel': 'Buƙatun da ke buɗe',
+    'requestsSummaryTotalLabel': 'Duka buƙatu',
+    'loadMore': 'Loda ƙari',
     'tourTitle1': 'Abokin tafiyar filin jirginka',
     'tourBody1':
         'Bi jirage masu zuwa da masu tashi, ka karanta sabbin sanarwa.',

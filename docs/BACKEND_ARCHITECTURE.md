@@ -75,8 +75,8 @@ state).
 | Assign or revoke a staff role | `functions/src/index.js` callable | prepared, not deployed |
 | Write an audit entry after a client write | dashboard repository | works, append only |
 | Verify a payment | `functions/src/payments.js` | pure logic tested, no provider |
-| Verify a QR pass | `functions/src/qr.js` | pure logic tested, not exposed yet |
-| Send a notification | not built | needs a provider and approval |
+| Verify a QR pass | `functions/src/qr.js` and `redeemQrPass` callable | pure logic and emulator tested, not deployed |
+| Send a notification | `functions/src/send_notification.js` and `sendPassengerNotification` callable | emulator tested with fake messaging, not deployed |
 
 ## 6. Error and state model
 
@@ -140,3 +140,22 @@ The QR callable now checks the pass issuer against `QR_ISSUER_ID` (default
 
 `firebase.json` gained the `functions` source and local emulator ports. This is
 local configuration only. No rules, index or function was deployed.
+
+## 10. Passenger integration notes (2026-12-19)
+
+- Passenger settings live in `users/{uid}.preferences` (`languageCode`,
+  `themeMode`). The app loads them at startup for a restored session and after
+  sign-in, and returns to defaults on sign-out. Only the owner can write them;
+  the rules preserve the role, email and verification state on update.
+- The dashboard reads requests and support history through the existing
+  owner-scoped queries. The passenger request history reads the three request
+  collections filtered by `ownerUid`; support history reads `support_requests`
+  by `ownerUid` ordered by `createdAt`. Both increase the query limit by 20
+  when the passenger taps "Load more".
+- `tool/security/integration_test.mjs` now exercises the passenger workflow
+  queries and writes against the local Firestore emulator with the real
+  `firestore.rules`: profile create/read/update, role and settings protection,
+  announcements, airport services, verified hotels and transport providers,
+  read marks, accommodation and transport requests, lost-and-found reports,
+  notification preferences, device tokens, and cross-passenger isolation.
+- Nothing in this section was deployed or applied to production.

@@ -58,9 +58,10 @@ FIRESTORE_EMULATOR_PORT=8088 node tool/security/integration_test.mjs
 
 ## Current implementation status
 
-- Passenger app: authentication, flights, announcements, airport guide, accommodation, transport, prayer, support, lost and found, notifications, profile, settings.
+- Passenger app: authentication, flights, announcements, airport guide, accommodation, transport, prayer and Qiblah, support, lost and found, notification preferences and history, profile, settings with account restore, request summaries and history paging. Details: `docs/PASSENGER_APP.md`.
 - Staff dashboard: overview, flights, announcements, airport services, hotels, transport, passenger requests, lost and found, staff and roles, audit logs, settings.
-- Firebase backend: rules, indexes, Cloud Functions for payments, QR and notifications. Not deployed.
+- Firebase backend: rules, indexes, Cloud Functions for staff roles, payments, QR and notifications. Not deployed.
+- Latest test results: `docs/TEST_QA_REPORT.md`. Blockers: `docs/KNOWN_LIMITATIONS.md`.
 
 ## Production blockers
 

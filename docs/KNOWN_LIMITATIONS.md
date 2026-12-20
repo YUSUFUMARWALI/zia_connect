@@ -1,7 +1,28 @@
 # Known limitations and blockers
 
 - Production Firebase is disabled; no live data and no production Firestore.
-- Android uses debug signing; not Play Store ready.
+- Settings (language and appearance) are saved to `users/{uid}.preferences` and
+  restored on start and sign-in. They need a signed-in account and a working
+  Firestore write; a failed write shows an error and keeps the change only for
+  the current session.
+- Request and support history use "Load more" that raises the query limit
+  (20 rows at a time, up to the repository limit). They do not use Firestore
+  cursors.
+- Announcement expiry is not implemented: announcements have no expiry field,
+  and drafts without `publishedAt` are not returned by the passenger query.
+- Lost-and-found is text only. Image upload needs the `firebase_storage`
+  dependency and approved storage rules.
+- Support contacts can be copied. Tap-to-call and tap-to-email need the
+  `url_launcher` dependency.
+- Prayer times use fixed airport coordinates. Device GPS needs the
+  `geolocator` dependency. The Qiblah bearing is calculated and is not a live
+  compass reading.
+- Android release APK builds, but it is signed with the debug key; not Play
+  Store ready. See `docs/ANDROID_SIGNING.md`.
+- If a release build fails with `package dev.flutter.plugins.integration_test
+  does not exist`, delete the generated gitignored file
+  `android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java`
+  left by a debug build and rebuild.
 - Android application ID is `com.ziaconnect.airport`. The Firebase Android
   registration and `lib/firebase_options.dart` still reference the old
   package `com.example.zia_connect`; registration refresh requires owner
